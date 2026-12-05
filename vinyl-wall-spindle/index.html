@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vinyl Wall Spindle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: maker's tool, precise and calm, numbers first
+   IDEA: a record on a spindle — the page is a turntable deck: black platter stage, red label accent
+   PICTURE: live 3D preview of base + record + cap, exploded or assembled
+   COLOUR and TYPE: vinyl black stage, white/charcoal panel, label red accent; Archivo
+   LAYOUT: preview top, grouped sliders below in columns, stats + download beside preview on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101012);--ink:light-dark(#141414,#ecebe8);--mut:light-dark(#62605c,#a3a19c);--line:light-dark(#e4e2de,#2a2a2e);--card:light-dark(#f6f5f3,#18181b);--red:#d7262e;--stage:#151517}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head><body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.hd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.hd h1{font-size:clamp(28px,4vw,40px)}.hd p{margin:0;color:var(--mut)}
+.stage{position:relative;background:var(--stage);border-radius:14px;min-height:clamp(320px,52vw,520px);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+.tog{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.tog button{font:600 14px Archivo,sans-serif;background:#26262a;color:#eee;border:1px solid #3a3a40;border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+.tog button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;font-size:14px}
+.side{display:flex;flex-direction:column;gap:14px}
+.stats{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stats dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0}
+.stats dt{color:var(--mut)}.stats dd{margin:0;text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1;margin:2px 0 12px}.big small{font-size:15px;color:var(--mut);font-weight:400}
+.dl{font:800 17px Archivo,sans-serif;background:var(--red);color:#fff;border:0;border-radius:12px;min-height:52px;cursor:pointer;width:100%}
+.dl:disabled{opacity:.5;cursor:default}.dl:focus-visible,.tog button:focus-visible{outline:3px solid #ffb4b8;outline-offset:2px}
+.msg{font-size:14px;color:var(--mut);margin:0}.notes{font-size:14px;color:var(--red);margin:0}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+ <div class="hd"><h1>Vinyl wall spindle</h1><p>Base screws to the wall, record slides on, cap snaps over — the record still spins.</p></div>
+ <div class="top">
+  <div class="stage" id="stage"><div class="load" id="load">Loading 3D preview…</div>
+   <div class="tog"><button id="bEx" aria-pressed="true">Exploded</button><button id="bRec" aria-pressed="true">Show record</button><button id="bWall" aria-pressed="true">Wall</button></div></div>
+  <div class="side">
+   <div class="stats"><div class="msg">Record sits off the wall by</div><div class="big" id="sOff">–</div>
+    <dl id="dl"></dl></div>
+   <button class="dl" id="bDl">Download 3MF files (.zip)</button>
+   <p class="msg" id="dlMsg">Zip holds a print plate with both parts plus each part on its own.</p>
+   <p class="notes" id="notes"></p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 16px 14px;margin:0;background:var(--card)}
+legend{font-weight:800;padding:0 6px;font-size:17px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row label{font-weight:600;font-size:15px}.row .h{grid-column:1/-1;font-size:13px;color:var(--mut);line-height:1.35}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);min-height:28px}
+.row input[type=number]{font:16px Archivo,sans-serif;width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right;grid-row:1;grid-column:2}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.pre button{font:600 15px Archivo,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+.pre button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.how{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;font-size:15px}
+.how h2{font-size:18px;margin-bottom:6px}.how p,.how ul{margin:0;color:var(--mut)}.how ul{padding-left:18px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="pre"><button data-p="lp">12" / 10" LP (7.24 mm hole)</button><button data-p="s45">7" single, large hole (38.2 mm)</button><button data-p="reset">Reset</button></div>
+ <div class="ctl" id="ctl"></div>
+ <div class="how">
+  <div><h2>Printing</h2><ul><li>Base: wall side down. Cap: small boss down. No supports.</li><li>PETG or PLA, 0.2 mm layers, 4 walls, 30% infill.</li></ul></div>
+  <div><h2>Fit</h2><p>LP holes are 7.24 mm (+0.09). The 7.0 mm spindle leaves room to spin. Three crush ribs in the cap grip the pin; if it's loose, raise rib height by 0.05 mm.</p></div>
+  <div><h2>Mounting</h2><p>Countersunk #8 / M4 screws with wall anchors. Screws sit one above the other. Set screws to 0 to use mounting tape.</p></div>
+ </div>
+</div></section>
+
+<script>
+/*GEO-START*/
+function M(){return{v:[],f:[]}}
+function vtx(m,x,y,z){m.v.push(x,y,z);return m.v.length/3-1}
+function tri(m,a,b,c){m.f.push(a,b,c)}
+function ring(m,cx,cy,r,z,n,rf){const ids=[];for(let k=0;k<n;k++){const t=2*Math.PI*k/n,rr=rf?rf(t,r):r;ids.push(vtx(m,cx+rr*Math.cos(t),cy+rr*Math.sin(t),z))}return ids}
+// join two rings; inward=true flips normals (for holes)
+function bridge(m,A,B,inward){const n=A.length;for(let k=0;k<n;k++){const j=(k+1)%n;if(inward){tri(m,A[k],B[j],A[j]);tri(m,A[k],B[k],B[j])}else{tri(m,A[k],A[j],B[j]);tri(m,A[k],B[j],B[k])}}}
+// revolve an (r,z) profile, traversed CCW around the material; r=0 points become poles
+function revolve(m,prof,n,rf){const R=prof.map(p=>p[0]<1e-9?vtx(m,0,0,p[1]):ring(m,0,0,p[0],p[1],n,p[2]?rf:null));
+ for(let i=0;i<R.length-1;i++){const A=R[i],B=R[i+1];
+  if(typeof A==='number'){for(let k=0;k<n;k++)tri(m,A,B[(k+1)%n],B[k])}
+  else if(typeof B==='number'){for(let k=0;k<n;k++)tri(m,A[k],A[(k+1)%n],B)}
+  else bridge(m,A,B,false)}return R}
+// flat face from loops (outer first, then holes) at constant z; up=normal direction
+function face(m,loops,up){const V=m.v,pts=loops.map(L=>L.map(i=>new THREE.Vector2(V[3*i],V[3*i+1]))),ids=[].concat(...loops);
+ for(const [a,b,c] of THREE.ShapeUtils.triangulateShape(pts[0],pts.slice(1))){const A=ids[a],B=ids[b],C=ids[c];
+  const cr=(V[3*B]-V[3*A])*(V[3*C+1]-V[3*A+1])-(V[3*B+1]-V[3*A+1])*(V[3*C]-V[3*A]);if((cr>0)===up)tri(m,A,B,C);else tri(m,A,C,B)}}
+function lerpR(pts,z){for(let i=0;i<pts.length-1;i++){const[a,ra]=pts[i],[b,rb]=pts[i+1];if(z<=b+1e-9)return b-a<1e-9?rb:ra+(rb-ra)*(z-a)/(b-a)}return pts[pts.length-1][1]}
+
+// sanitise parameters and derive dependent dimensions
+function norm(p){const P={...p},N=[];
+ if(P.pinD>P.sd-2){P.pinD=P.sd-2;N.push('Pin limited to spindle − 2 mm.')}
+ if(P.bossD<P.sd+4){P.bossD=P.sd+4;N.push('Base pad widened to spindle + 4 mm.')}
+ if(P.capBossD<P.sd+3){P.capBossD=P.sd+3;N.push('Cap pad widened to cover the spindle shoulder.')}
+ if(P.capD<P.capBossD+4){P.capD=P.capBossD+4;N.push('Cap widened to pad + 4 mm.')}
+ P.L=P.recT+P.gap;const rH=P.head/2;P.scR=P.bossD/2+rH+1.2;
+ const minFl=P.screws>0?2*(P.scR+rH+1.5):P.bossD+6;if(P.flD<minFl){P.flD=Math.ceil(minFl);N.push(`Base plate widened to ${P.flD} mm to fit the screws.`)}
+ const hd=(P.head-P.shank)/2,minT=P.screws>0?hd+1.2:1.5;if(P.T<minT){P.T=+minT.toFixed(1);N.push(`Plate thickened to ${P.T} mm for countersinks.`)}
+ P.seg=128;return{P,N}}
+
+function buildBase(P){const m=M(),n=P.seg,T=P.T,c=Math.min(1,T/3),rb=P.bossD/2,rs=P.sd/2,rp=P.pinD/2;
+ const z1=T+P.bh,z2=z1+P.L,z3=z2+P.pinL,sc=Math.min(.5,(rs-rp)*.4),pc=Math.min(.6,rp*.3);
+ // pad -> spindle (record rides here) -> shoulder -> pin for the cap
+ const R=revolve(m,[[rb,T],[rb,z1],[rs,z1],[rs,z2-sc],[rs-sc,z2],[rp,z2],[rp,z3-pc],[rp-pc,z3],[0,z3]],n);
+ const R0=P.flD/2,rh=P.shank/2,rH=P.head/2,hd=Math.min(rH-rh,T-.8),op=[[0,R0],[T-c,R0],[T,R0-c]],hp=[[0,rh],[T-hd,rh],[T,rH]];
+ const zs=[...new Set([0,T-c,T,...(P.screws>0?[T-hd]:[])].map(z=>+z.toFixed(4)))].sort((a,b)=>a-b);
+ const O=zs.map(z=>ring(m,0,0,lerpR(op,z),z,n));for(let i=0;i<O.length-1;i++)bridge(m,O[i],O[i+1],false);
+ const H=[];for(let s=0;s<P.screws;s++){const a=Math.PI/2+2*Math.PI*s/P.screws,cx=P.scR*Math.cos(a),cy=P.scR*Math.sin(a);
+  const L=zs.map(z=>ring(m,cx,cy,lerpR(hp,z),z,40));for(let i=0;i<L.length-1;i++)bridge(m,L[i],L[i+1],true);H.push(L)}
+ face(m,[O[0],...H.map(h=>h[0])],false);face(m,[O[O.length-1],...H.map(h=>h[h.length-1]),R[0]],true);
+ return{m,h:z3}}
+
+function buildCap(P){const m=M(),n=P.seg,rh=P.pinD/2+P.fit,hd=P.pinL+.4,rcb=P.capBossD/2,rcd=P.capD/2,bh=P.capBoss,ec=.4;
+ const coneTop=bh+(rcd-rcb),f=Math.min(1.5,rcd*.15),H=Math.max(P.capH,hd+1.6,coneTop+f+.6);
+ const pr=[[0,hd],[rh,hd,1],[rh,ec,1],[rh+ec,0],[rcb,0],[rcb,bh],[rcd,coneTop],[rcd,H-f]];
+ for(let i=1;i<=6;i++){const a=i/6*Math.PI/2;pr.push([rcd-f+f*Math.cos(a),H-f+f*Math.sin(a)])}pr[pr.length-1][0]=0;
+ // three crush ribs: triangular bumps on the hole wall
+ const w=.6,rf=(t,r)=>{if(P.ribH<=0)return r;let d=1e9;for(let k=0;k<3;k++){let x=Math.abs(t-2*Math.PI*k/3);x=Math.min(x,2*Math.PI-x);d=Math.min(d,x*r)}return r-P.ribH*Math.max(0,1-d/w)};
+ revolve(m,pr,n,rf);return{m,h:H}}
+
+function vol(m){const V=m.v,F=m.f;let s=0;for(let i=0;i<F.length;i+=3){const a=3*F[i],b=3*F[i+1],c=3*F[i+2];
+ s+=V[a]*(V[b+1]*V[c+2]-V[b+2]*V[c+1])-V[a+1]*(V[b]*V[c+2]-V[b+2]*V[c])+V[a+2]*(V[b]*V[c+1]-V[b+1]*V[c])}return s/6}
+
+// ---- 3MF + store-only zip ----
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const[name,data]of files){const nb=enc.encode(name),db=typeof data==='string'?enc.encode(data):data,crc=crc32(db);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length}
+ const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out}
+const CT='<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+const RELS='<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+function to3mf(objs){let s='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>';
+ objs.forEach((o,i)=>{const v=o.m.v,f=o.m.f,vs=[],ts=[];for(let j=0;j<v.length;j+=3)vs.push(`<vertex x="${v[j].toFixed(4)}" y="${v[j+1].toFixed(4)}" z="${v[j+2].toFixed(4)}"/>`);
+  for(let j=0;j<f.length;j+=3)ts.push(`<triangle v1="${f[j]}" v2="${f[j+1]}" v3="${f[j+2]}"/>`);
+  s+=`<object id="${i+1}" name="${o.name}" type="model"><mesh><vertices>${vs.join('')}</vertices><triangles>${ts.join('')}</triangles></mesh></object>`});
+ s+='</resources><build>'+objs.map((o,i)=>`<item objectid="${i+1}" transform="1 0 0 0 1 0 0 0 1 ${(o.tx||0).toFixed(3)} 0 0"/>`).join('')+'</build></model>';
+ return zip([['[Content_Types].xml',CT],['_rels/.rels',RELS],['3D/3dmodel.model',s]])}
+function makeZip(P){const b=buildBase(P).m,c=buildCap(P).m,gap=P.flD/2+P.capD/2+8;
+ return zip([['vinyl_spindle_plate.3mf',to3mf([{m:b,name:'base'},{m:c,name:'cap',tx:gap}])],['vinyl_spindle_base.3mf',to3mf([{m:b,name:'base'}])],['vinyl_spindle_cap.3mf',to3mf([{m:c,name:'cap'}])]])}
+const DEF={sd:7,recT:2.3,gap:1,pinD:4,pinL:6,bossD:18,bh:1.5,flD:44,T:6,screws:2,shank:4.2,head:8.5,capD:26,capBossD:14,capBoss:1,capH:9,fit:.15,ribH:.35};
+/*GEO-END*/
+{
+const SPEC=[
+ ['Record & spindle',[['sd','Spindle diameter',3,40,.05,'Slightly under the record hole so it can spin (LP hole: 7.24 mm).'],['recT','Record thickness at label',1,6,.1,'LPs are about 1.9 mm, up to 2.3 mm at the label.'],['gap','Free play',.2,4,.1,'Extra room between record and cap so it spins freely.'],['bossD','Base pad diameter',8,80,1,'Raised pad the record rides on, keeps it off the screw heads.'],['bh','Base pad height',.5,5,.1,'']]],
+ ['Wall base',[['flD','Base plate diameter',20,120,1,'Hidden behind the label (labels are about 100 mm).'],['T','Plate thickness (standoff)',1.5,30,.5,'Thicker keeps warped records clear of the wall.'],['screws','Screws',0,3,1,'0 = use mounting tape.'],['shank','Screw hole',2,6,.1,'4.2 mm suits #8 or M4.'],['head','Countersink diameter',4,12,.1,'']]],
+ ['Cap & fit',[['capD','Cap diameter',10,80,1,''],['capBossD','Cap pad diameter',6,70,1,'Presses on the spindle shoulder, not the record.'],['capH','Cap height',6,20,.5,''],['pinD','Pin diameter',2,20,.1,'Pin on the spindle tip the cap pushes onto.'],['pinL','Pin length',3,12,.5,''],['fit','Hole clearance',0,.5,.01,''],['ribH','Crush rib height',0,.6,.01,'Ribs grip the pin. 0 = plain slip fit.']]]];
+const PRE={lp:{sd:7},s45:{sd:37.8,bossD:44,capBossD:42,capD:48,flD:70,pinD:6}};
+let S={...DEF};try{const s=JSON.parse(localStorage.getItem('vws')||'null');if(s)S={...DEF,...s}}catch(e){}
+const ctl=document.getElementById('ctl');
+ctl.innerHTML=SPEC.map(([g,rows])=>`<fieldset><legend>${g}</legend>${rows.map(([k,l,mi,ma,st,h])=>`<div class="row"><label for="n_${k}">${l}</label><input type="number" id="n_${k}" data-k="${k}" min="${mi}" max="${ma}" step="${st}"><input type="range" id="r_${k}" data-k="${k}" min="${mi}" max="${ma}" step="${st}" aria-label="${l}">${h?`<div class="h">${h}</div>`:''}</div>`).join('')}</fieldset>`).join('');
+const sync=()=>{for(const el of ctl.querySelectorAll('input'))el.value=S[el.dataset.k]};sync();
+ctl.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(isNaN(v))return;S[k]=v;
+ const o=document.getElementById((e.target.type==='range'?'n_':'r_')+k);if(o)o.value=v;sched()});
+document.querySelector('.pre').addEventListener('click',e=>{const p=e.target.dataset.p;if(!p)return;S=p==='reset'?{...DEF}:{...DEF,...PRE[p]};sync();sched()});
+let tmr;const sched=()=>{clearTimeout(tmr);tmr=setTimeout(update,90)};
+const $=id=>document.getElementById(id),f1=x=>(+x).toFixed(1)+' mm';
+let three=null,ex=true,showRec=true,showWall=true;
+function initThree(){if(!window.THREE||!THREE.OrbitControls){$('load').textContent='3D preview could not load. Downloads still work.';return}
+ $('load').remove();const st=$('stage'),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.setClearColor(0x151517);st.prepend(r.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,1,3000);cam.position.set(90,55,120);
+ const oc=new THREE.OrbitControls(cam,r.domElement);oc.enableDamping=true;oc.target.set(0,0,12);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x303038,.75));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(60,90,140);sc.add(dl);
+ const wall=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0xd9d6d0,roughness:1}));sc.add(wall);
+ const grp=new THREE.Group();sc.add(grp);
+ const ro=new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(st);
+ (function loop(){oc.update();r.render(sc,cam);requestAnimationFrame(loop)})();
+ three={grp,wall,cam,oc}}
+const geo=m=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.v,3));g.setIndex(m.f);const n=g.toNonIndexed();n.computeVertexNormals();g.dispose();return n};
+function update(){const {P,N}=norm(S);$('notes').textContent=N.join(' ');try{localStorage.setItem('vws',JSON.stringify(S))}catch(e){}
+ const B=buildBase(P),C=buildCap(P),gB=vol(B.m)/1000,gC=vol(C.m)/1000,face=P.T+P.bh;
+ $('sOff').innerHTML=`${(+face).toFixed(1)} <small>mm</small>`;
+ $('dl').innerHTML=[['Room for record',f1(P.L)],['Base height',f1(B.h)],['Cap',`⌀${f1(P.capD)} × ${f1(C.h)}`],['Total depth off wall',f1(face+P.L+C.h)],['PLA (both parts)',`≈ ${((gB+gC)*1.24).toFixed(0)} g`]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ if(!three)return;const g=three.grp;while(g.children.length){const c=g.children.pop();c.geometry.dispose()}
+ const pm=new THREE.MeshStandardMaterial({color:0xe8e6e1,roughness:.55}),cm=new THREE.MeshStandardMaterial({color:0xd7262e,roughness:.5});
+ const e=ex?1:0;g.add(new THREE.Mesh(geo(B.m),pm));const cap=new THREE.Mesh(geo(C.m),cm);cap.position.z=face+P.L+e*(P.pinL+18);g.add(cap);
+ if(showRec){const hr=P.sd/2+.12,t=P.recT,rp=[[hr,-t/2],[152,-t/2],[152,t/2],[hr,t/2],[hr,-t/2]].map(([x,y])=>new THREE.Vector2(x,y));
+  const rec=new THREE.Mesh(new THREE.LatheGeometry(rp,160),new THREE.MeshStandardMaterial({color:0x0e0e10,roughness:.35,metalness:.2}));rec.rotation.x=Math.PI/2;rec.position.z=face+t/2+e*(P.pinL+8);g.add(rec);
+  const lab=new THREE.Mesh(new THREE.RingGeometry(hr,50,96),new THREE.MeshStandardMaterial({color:0x1f3a8a,roughness:.8}));lab.position.z=face+t+.03+e*(P.pinL+8);g.add(lab)}
+ three.wall.visible=showWall;const tz=(face+P.L+C.h)/2+e*8;three.oc.target.set(0,0,tz)}
+const tg=(id,fn)=>$(id).addEventListener('click',e=>{const v=fn();e.currentTarget.setAttribute('aria-pressed',v);update()});
+tg('bEx',()=>ex=!ex);tg('bRec',()=>showRec=!showRec);tg('bWall',()=>showWall=!showWall);
+initThree();update();
+// standalone: plain browser download of the generated zip
+$('bDl').addEventListener('click',()=>{const m=$('dlMsg');try{const url=URL.createObjectURL(new Blob([makeZip(norm(S).P)],{type:'application/zip'}));
+ const a=document.createElement('a');a.href=url;a.download='vinyl-wall-spindle.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ m.textContent='Downloaded. Unzip and open the plate file in your slicer.'}catch(e){m.textContent='Download failed: '+e.message}});
+}
+</script>
+</body></html>
