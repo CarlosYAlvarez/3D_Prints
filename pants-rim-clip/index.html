@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pants rim clip designer</title>
-<meta name="claude:search" content="A parametric designer for a 3D-printable pants rim clip shaped like a money clip, with a tapered grip and an optional carabiner loop. Sliders set wall thickness, width, loop width, gap at the bend and at the pinch, arm lengths, tip flare and loop size, with a live side profile, a rotatable 3D preview and an STL download. Similar to a Customizer or OpenSCAD parametric model.">
+<meta name="claude:search" content="A parametric designer for a 3D-printable pants rim clip shaped like a money clip, with a tapered grip and an optional carabiner loop. Sliders set wall thickness, width, grip teeth, a locked front-to-back arm ratio, loop width, gap at the bend and at the pinch, arm lengths, tip flare and loop size, with a live side profile, a rotatable 3D preview and an STL download. Similar to a Customizer or OpenSCAD parametric model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
@@ -76,6 +76,9 @@ aside h2:first-child{margin-top:0}
 <div class="presets" id="presets"></div>
 <h2>Clip</h2>
 <div id="ctl-clip"></div>
+<h2>Grip teeth</h2>
+<label class="tog"><input type="checkbox" id="teeth"> Teeth on back arm</label>
+<div id="ctl-teeth"></div>
 <h2>Carabiner loop</h2>
 <label class="tog"><input type="checkbox" id="loop"> Include loop</label>
 <div id="ctl-loop"></div>
@@ -93,7 +96,7 @@ aside h2:first-child{margin-top:0}
 <script>
 {
 // ---------- Parameters ----------
-const DEF={t:2.6,w:15,gapTop:6,gapTip:2.5,lBack:30,lFront:22,flare:4,loop:true,loopW:5,loopId:10,loopWall:3.2,loopPos:0.22};
+const DEF={t:3,w:20,gapTop:5,gapTip:1.1,lBack:35,lFront:20,flare:4,lock:false,ratio:20/35,teeth:true,toothH:0.6,toothP:2,toothN:5,loop:true,loopW:5,loopId:10,loopWall:2.6,loopPos:0.15};
 const CTL=[
  ['clip','t','Wall thickness',1.6,4.5,0.1,'Thicker is stiffer. 2.4 to 3 mm suits PETG.'],
  ['clip','w','Clip width',10,40,0.5,'Width along the belt line; also the print height.'],
@@ -102,6 +105,9 @@ const CTL=[
  ['clip','lBack','Back arm length',20,90,1,'The arm that goes inside the pants.'],
  ['clip','lFront','Front arm length',15,90,1,'The outside arm, including the flared tip.'],
  ['clip','flare','Tip flare',0,10,0.5,'Outward lead-in so the clip slides on easily.'],
+ ['teeth','toothH','Tooth height',0.3,1.5,0.1,'How far each tooth sticks out toward the front arm.'],
+ ['teeth','toothP','Tooth pitch',1,4,0.1,'Spacing between teeth along the back arm.'],
+ ['teeth','toothN','Number of teeth',1,12,1,'Teeth are centred on the pinch point.'],
  ['loop','loopW','Loop width',3,40,0.5,'Width of the ring along the belt line, centred on the clip. Capped at the clip width.'],
  ['loop','loopId','Hole diameter',4,20,0.5,'The opening the carabiner passes through.'],
  ['loop','loopWall','Ring wall',1.6,6,0.1,'Thickness of the ring around the hole.'],
@@ -109,7 +115,7 @@ const CTL=[
 ];
 const PRE={'Default':{},'Heavy belt':{t:3,gapTop:8,gapTip:1.5,w:25},'Thin waistband':{gapTop:4,gapTip:0.3,t:2.4},'No loop':{loop:false}};
 let P={...DEF};
-try{const s=JSON.parse(localStorage.getItem('clipParams')||'null');if(s)P={...DEF,...s}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('clipParams3')||'null');if(s)P={...DEF,...s}}catch(e){}
 
 // ---------- Geometry (signed distance field of the side profile) ----------
 function geom(p){
@@ -123,7 +129,20 @@ function geom(p){
   const off=p.t/2+Ro-0.8;
   Object.assign(g,{Ri,Ro,b,n,d,off,c:[b[0]+n[0]*off,b[1]+n[1]*off]});
  }
+ if(p.teeth){
+  const x0=p.t/2,h=p.toothH,pt=p.toothP,n=p.toothN;
+  let y0=g.py-n*pt/2;y0=Math.max(y0,-p.lBack+p.t/2);y0=Math.min(y0,-p.t-n*pt);
+  g.tri=[];for(let k=0;k<n;k++){const a=y0+k*pt;g.tri.push([[x0-0.4,a],[x0+h,a+pt-0.15],[x0-0.4,a+pt]])}
+ }
  return g;
+}
+// signed distance to a triangle (negative inside)
+function triD(x,y,[A,B,C]){
+ const e=[[B[0]-A[0],B[1]-A[1]],[C[0]-B[0],C[1]-B[1]],[A[0]-C[0],A[1]-C[1]]],v=[[x-A[0],y-A[1]],[x-B[0],y-B[1]],[x-C[0],y-C[1]]];
+ const s=Math.sign(e[0][0]*e[2][1]-e[0][1]*e[2][0]);let d=Infinity,sg=Infinity;
+ for(let i=0;i<3;i++){const[ex,ey]=e[i],[vx,vy]=v[i];let t=(vx*ex+vy*ey)/(ex*ex+ey*ey);t=t<0?0:t>1?1:t;
+  d=Math.min(d,(vx-ex*t)**2+(vy-ey*t)**2);sg=Math.min(sg,s*(vx*ey-vy*ex))}
+ return -Math.sqrt(d)*Math.sign(sg);
 }
 function segD(x,y,s){const ax=s[0],ay=s[1],dx=s[2]-ax,dy=s[3]-ay;let h=((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy);h=h<0?0:h>1?1:h;return Math.hypot(x-ax-dx*h,y-ay-dy*h)}
 function sd(g,x,y){
@@ -132,6 +151,7 @@ function sd(g,x,y){
  // bend: half circle centred (Rc,0), upper half only
  const ax=x-g.Rc;m=Math.min(m,y>=0?Math.abs(Math.hypot(ax,y)-g.Rc):Math.min(Math.hypot(x,y),Math.hypot(x-2*g.Rc,y)));
  let d=m-p.t/2;
+ if(p.teeth)for(const tr of g.tri)d=Math.min(d,triD(x,y,tr));
  if(p.loop){
   const r=Math.hypot(x-g.c[0],y-g.c[1]);
   // neck: box from arm centreline to ring centre
@@ -276,13 +296,18 @@ function stl(tri){
 const msg=document.getElementById('msg'),warn=document.getElementById('warn'),stats=document.getElementById('stats');
 function rowHTML(c){const[,k,l,mn,mx,st,hint]=c;return `<div class="row"><label for="n-${k}">${l}</label><input type="number" id="n-${k}" min="${mn}" max="${mx}" step="${st}"><input type="range" id="r-${k}" min="${mn}" max="${mx}" step="${st}" aria-label="${l}"><small>${hint}</small></div>`}
 document.getElementById('ctl-clip').innerHTML=CTL.filter(c=>c[0]==='clip').map(rowHTML).join('');
+document.getElementById('ctl-teeth').innerHTML=CTL.filter(c=>c[0]==='teeth').map(rowHTML).join('');
+document.getElementById('n-lFront').closest('.row').insertAdjacentHTML('afterend','<label class="tog"><input type="checkbox" id="lock"> Lock arm ratio <span id="ratio" style="color:var(--mute);font-size:14px"></span></label>');
 document.getElementById('ctl-loop').innerHTML=CTL.filter(c=>c[0]==='loop').map(rowHTML).join('');
 document.getElementById('presets').innerHTML=Object.keys(PRE).map(n=>`<button class="btn" data-p="${n}">${n}</button>`).join('');
-const loopBox=document.getElementById('loop');
+const loopBox=document.getElementById('loop'),teethBox=document.getElementById('teeth'),lockBox=document.getElementById('lock');
 function sync(){
  for(const c of CTL){const k=c[1];document.getElementById('n-'+k).value=P[k];document.getElementById('r-'+k).value=P[k]}
  loopBox.checked=P.loop;document.getElementById('ctl-loop').style.opacity=P.loop?1:0.45;
  for(const c of CTL)if(c[0]==='loop'){document.getElementById('n-'+c[1]).disabled=!P.loop;document.getElementById('r-'+c[1]).disabled=!P.loop}
+ teethBox.checked=P.teeth;document.getElementById('ctl-teeth').style.opacity=P.teeth?1:0.45;
+ for(const c of CTL)if(c[0]==='teeth'){document.getElementById('n-'+c[1]).disabled=!P.teeth;document.getElementById('r-'+c[1]).disabled=!P.teeth}
+ lockBox.checked=P.lock;document.getElementById('ratio').textContent=P.lock?`(front = ${Math.round(P.ratio*100)}% of back)`:'(front and back move separately)';
 }
 let R=null,pend=false;
 function refresh(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;
@@ -292,20 +317,26 @@ function refresh(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=fals
  const w=[];
  if(P.gapTip<0.3)w.push('Pinch gap under 0.3 mm: the arms may print fused together.');
  if(P.gapTip>P.gapTop)w.push('Pinch gap is wider than the bend gap, so the clip opens outward instead of gripping.');
+ if(P.teeth&&P.toothH>P.gapTip-0.3)w.push('Teeth nearly reach the front arm at the pinch; lower the tooth height or widen the pinch gap.');
  if(R.multi)w.push('The part has separated into pieces; try a different loop position.');
  if(P.loop&&P.loopPos>0.55)w.push('A loop low on the front arm will pull the clip open under load.');
  warn.textContent=w.join(' ');
- try{localStorage.setItem('clipParams',JSON.stringify(P))}catch(e){}
+ try{localStorage.setItem('clipParams3',JSON.stringify(P))}catch(e){}
 })}
-function set(k,v){const c=CTL.find(c=>c[1]===k);v=+v;if(isNaN(v))return;v=Math.min(c[4],Math.max(c[3],v));if(k==='loopW')v=Math.min(v,P.w);P[k]=v;if(k==='w'&&P.loopW>v)P.loopW=v;sync();refresh()}
+function set(k,v){const c=CTL.find(c=>c[1]===k);v=+v;if(isNaN(v))return;v=Math.min(c[4],Math.max(c[3],v));if(k==='loopW')v=Math.min(v,P.w);P[k]=v;if(k==='w'&&P.loopW>v)P.loopW=v;
+ if(P.lock&&k==='lBack')P.lFront=Math.min(90,Math.max(15,Math.round(v*P.ratio*2)/2));   // front follows back
+ if(P.lock&&k==='lFront')P.lBack=Math.min(90,Math.max(20,Math.round(v/P.ratio*2)/2));   // back follows front
+ sync();refresh()}
 for(const c of CTL){const k=c[1];
  document.getElementById('r-'+k).addEventListener('input',e=>set(k,e.target.value));
  document.getElementById('n-'+k).addEventListener('change',e=>set(k,e.target.value));}
 loopBox.addEventListener('change',()=>{P.loop=loopBox.checked;sync();refresh()});
+teethBox.addEventListener('change',()=>{P.teeth=teethBox.checked;sync();refresh()});
+lockBox.addEventListener('change',()=>{P.lock=lockBox.checked;if(P.lock)P.ratio=P.lFront/P.lBack;sync()});
 document.getElementById('presets').addEventListener('click',e=>{const n=e.target.dataset.p;if(!n)return;P={...DEF,...PRE[n]};sync();refresh();msg.textContent=n+' preset loaded.'});
 document.getElementById('reset').addEventListener('click',()=>{P={...DEF};sync();refresh();msg.textContent='Back to the default clip.'});
 document.getElementById('copy').addEventListener('click',async()=>{
- const t=[['T','t'],['W','w'],['GAP_TOP','gapTop'],['GAP_TIP','gapTip'],['L_BACK','lBack'],['L_FRONT','lFront'],['FLARE','flare'],['LOOP_W','loopW'],['LOOP_ID','loopId'],['LOOP_WALL','loopWall'],['LOOP_POS','loopPos']].map(([a,b])=>`${a} = ${P[b]}`).join('\n')+`\n# loop ${P.loop?'on':'off'}`;
+ const t=[['T','t'],['W','w'],['GAP_TOP','gapTop'],['GAP_TIP','gapTip'],['L_BACK','lBack'],['L_FRONT','lFront'],['FLARE','flare'],['L_RATIO_LOCK','lock'],['TEETH','teeth'],['TOOTH_H','toothH'],['TOOTH_PITCH','toothP'],['TOOTH_N','toothN'],['LOOP_W','loopW'],['LOOP_ID','loopId'],['LOOP_WALL','loopWall'],['LOOP_POS','loopPos']].map(([a,b])=>`${a} = ${P[b]}`).join('\n')+`\n# loop ${P.loop?'on':'off'}`;
  try{await navigator.clipboard.writeText(t);msg.textContent='Parameters copied in pants_clip.py format.'}catch(e){msg.textContent='Copy was blocked by the browser.'}});
 const dlb=document.getElementById('dl');let downloads=null;
 // Inside claude.ai the platform's downloads capability saves the file; opened anywhere else

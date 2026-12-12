@@ -15,17 +15,19 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 
 | Parameter | Value |
 |---|---|
-| Wall thickness `T` | 2.6 |
-| Clip width `W` | 15 |
-| Gap at the bend `GAP_TOP` | 6 |
-| Gap at the pinch `GAP_TIP` | 2.5 |
-| Back arm `L_BACK` | 30 |
-| Front arm `L_FRONT` | 22 |
+| Wall thickness `T` | 3 |
+| Clip width `W` | 20 |
+| Gap at the bend `GAP_TOP` | 5 |
+| Gap at the pinch `GAP_TIP` | 1.1 |
+| Back arm `L_BACK` | 35 |
+| Front arm `L_FRONT` | 20 |
 | Tip flare `FLARE` | 4 |
+| Lock arm ratio `L_RATIO_LOCK` | off (when on, changing one arm scales the other) |
+| Grip teeth `TEETH` | on: 5 teeth, 0.6 high, 2 pitch, centred on the pinch, tips pointing up |
 | Loop width `LOOP_W` | 5, centred on the clip width |
 | Hole diameter `LOOP_ID` | 10 |
-| Ring wall `LOOP_WALL` | 3.2 |
-| Loop position `LOOP_POS` | 0.22 (fraction of the front arm from the bend) |
+| Ring wall `LOOP_WALL` | 2.6 |
+| Loop position `LOOP_POS` | 0.15 (fraction of the front arm from the bend) |
 
 ## Printing
 
@@ -33,4 +35,5 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 - PETG holds its spring better than PLA.
 - 4+ walls or 100% infill. Add a brim.
 - Enable supports (tree, auto) for the loop, which overhangs at mid-height.
+- In the slice preview, check there is a visible gap between the teeth and the front arm at the pinch.
 - The model is two overlapping solids (clip body and loop); the slicer merges them.
