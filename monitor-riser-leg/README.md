@@ -6,7 +6,7 @@ A leg for a monitor riser or shelf. It is a rectangular frame with a slot along 
 
 | File | What it is |
 |---|---|
-| `index.html` | Parametric editor: change dimensions in mm or inches (fractions like `3/4` or `1 1/2` work), including the top slot, see a live 3D model and a dimensioned front view, check the bed fit, download an STL |
+| `index.html` | Parametric editor: change dimensions in mm or inches (fractions like `3/4` or `1 1/2` work), including the top slot, see a live 3D model and a dimensioned front view, check the bed fit, download an STL or a 3MF (the 3MF holds the chosen quantity, laid out on the bed) |
 | `models/riser_leg_170.4x177.8x25.4_slot19.45.stl` | The default leg, ready to print |
 
 Open `index.html` in a browser (or through GitHub Pages). It needs no build step; three.js loads from a CDN.

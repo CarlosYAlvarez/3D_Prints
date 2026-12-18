@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riser leg editor</title>
-<meta name="claude:search" content="A parametric editor for a 3D-printable monitor riser or shelf leg: a rectangular frame with an adjustable top slot that holds a panel, plus triangular corner gussets. Change the slot width and height, overall height, depth, wall thickness and gusset size in millimetres or inches (fractions like 3/4 work) and watch a live 3D model and a dimensioned front view update, then export an STL. Similar to a customizer or OpenSCAD-style configurator.">
+<meta name="claude:search" content="A parametric editor for a 3D-printable monitor riser or shelf leg: a rectangular frame with an adjustable top slot that holds a panel, plus triangular corner gussets. Change the slot width and height, overall height, depth, wall thickness and gusset size in millimetres or inches (fractions like 3/4 work) and watch a live 3D model and a dimensioned front view update, then export an STL or a 3MF. Similar to a customizer or OpenSCAD-style configurator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +41,7 @@ header p{margin:6px 0 0;color:var(--mut)}
     <button class="btn" id="reset" type="button">Reset</button>
     <button class="btn" id="copy" type="button">Copy parameters</button>
     <button class="btn pri" id="stl" type="button">Export STL</button>
+    <button class="btn pri" id="tmf" type="button">Export 3MF</button>
   </div>
 </header>
 
@@ -376,16 +377,61 @@ function stlBytes(){
   }
   return new Uint8Array(buf);
 }
+// ---- 3MF export: a zip (store only, no compression) holding the model XML; unit is declared as millimetre
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const[name,data]of files){const nb=enc.encode(name),db=typeof data==='string'?enc.encode(data):data,crc=crc32(db);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length}
+ const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out}
+const CT='<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+const RELS='<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+// merge the extruded triangle soup into shared vertices + index triangles (3MF needs an indexed mesh)
+function indexedMesh(){
+  const g=geom.index?geom.toNonIndexed():geom,pos=g.attributes.position.array,map=new Map(),v=[],f=[];
+  for(let i=0;i<pos.length;i+=3){
+    const k=pos[i].toFixed(4)+','+pos[i+1].toFixed(4)+','+pos[i+2].toFixed(4);
+    let id=map.get(k);if(id===undefined){id=v.length/3;map.set(k,id);v.push(pos[i],pos[i+1],pos[i+2])}
+    f.push(id);
+  }
+  // drop triangles that collapsed to a line after merging
+  const ff=[];for(let i=0;i<f.length;i+=3)if(f[i]!==f[i+1]&&f[i+1]!==f[i+2]&&f[i]!==f[i+2])ff.push(f[i],f[i+1],f[i+2]);
+  return {v,f:ff};
+}
+function threeMF(){
+  const m=indexedMesh(),vs=[],ts=[];
+  for(let j=0;j<m.v.length;j+=3)vs.push(`<vertex x="${m.v[j].toFixed(4)}" y="${m.v[j+1].toFixed(4)}" z="${m.v[j+2].toFixed(4)}"/>`);
+  for(let j=0;j<m.f.length;j+=3)ts.push(`<triangle v1="${m.f[j]}" v2="${m.f[j+1]}" v3="${m.f[j+2]}"/>`);
+  // one build item per leg (Quantity), laid out in a grid and centred on the chosen bed
+  const n=Math.max(1,+P.qty|0),gap=5,b=+P.bed,W=dims.W,H=dims.H;
+  const cols=Math.max(1,Math.min(n,Math.floor((b-10+gap)/(W+gap)))),rows=Math.ceil(n/cols);
+  // centred when the grid fits; otherwise start at the bed corner and let the slicer's Arrange split it onto more plates
+  const x0=Math.max(5,b/2-(cols*W+(cols-1)*gap)/2),y0=Math.max(5,b/2-(rows*H+(rows-1)*gap)/2);
+  const items=Array.from({length:n},(_,i)=>{const x=x0+(i%cols)*(W+gap),y=y0+Math.floor(i/cols)*(H+gap);
+    return `<item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${x.toFixed(3)} ${y.toFixed(3)} 0"/>`}).join('');
+  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'+
+    `<metadata name="Title">Riser leg ${W.toFixed(1)} x ${H.toFixed(1)} x ${P.depth} mm</metadata>`+
+    `<resources><object id="1" name="riser_leg" type="model"><mesh><vertices>${vs.join('')}</vertices><triangles>${ts.join('')}</triangles></mesh></object></resources>`+
+    `<build>${items}</build></model>`;
+  return zip([['[Content_Types].xml',CT],['_rels/.rels',RELS],['3D/3dmodel.model',xml]]);
+}
+
 let dl=null;
 // inside a Claude artifact use its downloads capability; opened standalone (file / GitHub Pages) fall back to a plain <a download>
 (async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
-$('stl').onclick=async()=>{
-  const name=`riser_leg_${dims.W.toFixed(0)}x${dims.H.toFixed(0)}x${P.depth}_slot${P.slot_height}.stl`;
-  const blob=new Blob([stlBytes()],{type:'model/stl'});
-  if(dl){try{await dl.save({filename:name,data:blob});flash('stl','Saved')}catch(e){flash('stl','Not saved')}return}
+async function saveFile(btn,name,blob){
+  if(dl){try{await dl.save({filename:name,data:blob});flash(btn,'Saved')}catch(e){flash(btn,'Not saved')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-};
+}
+const baseName=()=>`riser_leg_${dims.W.toFixed(0)}x${dims.H.toFixed(0)}x${P.depth}_slot${P.slot_height}`;
+$('stl').onclick=()=>saveFile('stl',baseName()+'.stl',new Blob([stlBytes()],{type:'model/stl'}));
+// 3MF holds Quantity copies on one plate
+$('tmf').onclick=()=>saveFile('tmf',baseName()+(+P.qty>1?`_x${P.qty}`:'')+'.3mf',new Blob([threeMF()],{type:'model/3mf'}));
 
 syncInputs();resize();rebuild();
 }
