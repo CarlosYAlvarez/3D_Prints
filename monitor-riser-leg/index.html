@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riser leg editor</title>
-<meta name="claude:search" content="A parametric editor for a 3D-printable monitor riser or shelf leg: a rectangular frame with an adjustable top slot that holds a panel, plus triangular corner gussets. Change the slot width and height, overall height, depth, wall thickness and gusset size and watch a live 3D model and a dimensioned front view update, then export an STL. Similar to a customizer or OpenSCAD-style configurator.">
+<meta name="claude:search" content="A parametric editor for a 3D-printable monitor riser or shelf leg: a rectangular frame with an adjustable top slot that holds a panel, plus triangular corner gussets. Change the slot width and height, overall height, depth, wall thickness and gusset size in millimetres or inches (fractions like 3/4 work) and watch a live 3D model and a dimensioned front view update, then export an STL. Similar to a customizer or OpenSCAD-style configurator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -26,13 +26,17 @@ header p{margin:6px 0 0;color:var(--mut)}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-weight:600}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
+.unit{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.unit button{min-height:44px;min-width:52px;border:0;background:var(--field);font-weight:700;cursor:pointer}
+.unit button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <header>
   <div>
     <h1>Riser leg editor</h1>
-    <p>Monitor riser / shelf leg with an adjustable top slot. All sizes in mm.</p>
+    <p>Monitor riser / shelf leg with an adjustable top slot. Enter sizes in mm or inches; the STL is always in mm.</p>
   </div>
   <div class="acts">
+    <div class="unit" role="group" aria-label="Units"><button type="button" data-u="mm">mm</button><button type="button" data-u="in">in</button></div>
     <button class="btn" id="undo" type="button">Undo</button>
     <button class="btn" id="reset" type="button">Reset</button>
     <button class="btn" id="copy" type="button">Copy parameters</button>
@@ -80,7 +84,9 @@ legend{font-weight:800;font-size:18px;margin-bottom:8px;padding:0}
 .row label{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:4px}
 .row label span{color:var(--mut);font-weight:400}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px}
-.ctl input{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 12px;width:100%}
+.ctl input{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 44px 0 12px;width:100%}
+.inp{position:relative}
+.inp i{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-style:normal;font-size:14px;pointer-events:none}
 .ctl button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-size:22px;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
@@ -93,7 +99,7 @@ select{height:44px;border-radius:10px;border:1px solid var(--line);background:va
     <legend>Top slot</legend>
     <div id="g-slot"></div>
     <div>
-      <p class="note" style="margin-bottom:6px">Fit a panel: sets slot height to panel + 0.4 mm clearance</p>
+      <p class="note" style="margin-bottom:6px">Fit a panel: sets slot height to panel + 0.4 mm (1/64") clearance</p>
       <div class="chips" id="panels"></div>
     </div>
   </fieldset>
@@ -134,7 +140,7 @@ const DEF=[
  ['qty','Quantity','legs to print',2,1,12,1,'print'],
 ];
 const DEFAULTS=Object.fromEntries(DEF.map(d=>[d[0],d[3]]));
-DEFAULTS.truss='all';DEFAULTS.bed='256';
+DEFAULTS.truss='all';DEFAULTS.bed='256';DEFAULTS.unit='mm';
 const PANELS=[['6 mm',6],['1/4"',6.35],['12 mm',12],['1/2"',12.7],['15 mm',15],['5/8"',15.9],['18 mm',18],['3/4"',19.05],['25 mm',25]];
 
 const $=id=>document.getElementById(id);
@@ -142,34 +148,75 @@ let P={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('riserleg')||'null');if(s)P={...P,...s}}catch(e){}
 if(!['top','all','none'].includes(P.truss))P.truss='all'; // saved state from the old V-brace version
 if(P.gusset==null)P.gusset=DEFAULTS.gusset;
+if(P.unit!=='in')P.unit='mm';
+
+// ---- units: everything is stored in mm; inches are only for display and entry
+const MM=25.4,isLen=id=>id!=='qty';
+// inches → nearest 1/64 as a fraction when exact (e.g. 7 7/8), else 3 decimals
+function fmtIn(mm){
+  const x=mm/MM,s64=Math.round(x*64);
+  if(Math.abs(x*64-s64)<0.02){
+    const w=Math.floor(s64/64);let n=s64%64,d=64;if(!n)return String(w);
+    while(n%2===0){n/=2;d/=2}return (w?w+' ':'')+n+'/'+d;
+  }
+  return x.toFixed(3).replace(/\.?0+$/,'');
+}
+const fmt=mm=>P.unit==='in'?fmtIn(mm):String(+(+mm).toFixed(2));   // number only
+const fmtU=mm=>fmt(mm)+(P.unit==='in'?'"':' mm');                    // with unit
+// accepts 12.5, 3/4, 1 1/2, 1-1/2, and an optional unit suffix (mm, in, ") that overrides the toggle
+function parseLen(str){
+  let t=String(str).trim().toLowerCase(),u=P.unit;
+  if(/mm$/.test(t)){u='mm';t=t.slice(0,-2)}
+  else if(/(inches|inch|in|"|″)$/.test(t)){u='in';t=t.replace(/(inches|inch|in|"|″)$/,'')}
+  t=t.trim();let v;const m=t.match(/^(?:(\d+(?:\.\d+)?)[\s-]+)?(\d+)\/(\d+)$/);
+  if(m)v=(m[1]?+m[1]:0)+ +m[2]/+m[3];else v=/^\d*\.?\d+$/.test(t)?+t:NaN;
+  return isFinite(v)?(u==='in'?v*MM:v):NaN;
+}
 const hist=[];
 
 // ---- build controls
 for(const g of ['slot','frame','truss','print']){
   $('g-'+g).innerHTML=DEF.filter(d=>d[7]===g).map(([id,l,h,,mn,mx,st])=>
    `<div class="row" style="margin-bottom:12px"><label for="${id}">${l}<span>${h}</span></label>
-    <div class="ctl"><input id="${id}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}">
+    <div class="ctl"><div class="inp"><input id="${id}" type="text" autocomplete="off" spellcheck="false" aria-describedby="u-${id}"><i class="u" id="u-${id}"></i></div>
     <button type="button" data-k="${id}" data-d="-1" aria-label="Decrease ${l}">−</button>
     <button type="button" data-k="${id}" data-d="1" aria-label="Increase ${l}">+</button></div></div>`).join('');
 }
 $('panels').innerHTML=PANELS.map(([n,v])=>`<button type="button" data-p="${v}">${n}</button>`).join('');
 
-function syncInputs(){DEF.forEach(d=>$(d[0]).value=P[d[0]]);$('truss').value=P.truss;$('bed').value=P.bed}
+function syncInputs(){
+  DEF.forEach(d=>{$(d[0]).value=isLen(d[0])?fmt(P[d[0]]):P[d[0]];$('u-'+d[0]).textContent=isLen(d[0])?(P.unit==='in'?'in':'mm'):'pcs'});
+  $('truss').value=P.truss;$('bed').value=P.bed;
+  document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===P.unit));
+}
 function commit(next){
   hist.push({...P});if(hist.length>100)hist.shift();
   P={...P,...next};
   try{localStorage.setItem('riserleg',JSON.stringify(P))}catch(e){}
   syncInputs();rebuild();
 }
-const clampV=(id,v)=>{const d=DEF.find(x=>x[0]===id);return Math.min(d[5],Math.max(d[4],Math.round(v/d[6])*d[6]))};
+// clamp to the parameter's mm range; typed values keep their precision (0.01 mm), so 3/4" stays 19.05
+const clampV=(id,v)=>{const d=DEF.find(x=>x[0]===id),c=Math.min(d[5],Math.max(d[4],v));return isLen(id)?+c.toFixed(2):Math.round(c)};
+// +/- step: d[6] mm in mm mode, 1/16" (snapped to the 1/16 grid) in inch mode
+function stepV(id,dir){
+  const d=DEF.find(x=>x[0]===id),v=+P[id];
+  if(isLen(id)&&P.unit==='in'){const x=v/MM*16,n=dir>0?Math.floor(x+1e-6)+1:Math.ceil(x-1e-6)-1;return clampV(id,n/16*MM)}
+  return clampV(id,Math.round(v/d[6])*d[6]+d[6]*dir);
+}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.k){const d=DEF.find(x=>x[0]===b.dataset.k);commit({[d[0]]:+clampV(d[0],+P[d[0]]+d[6]*+b.dataset.d).toFixed(2)})}
+  if(b.dataset.k)commit({[b.dataset.k]:stepV(b.dataset.k,+b.dataset.d)});
+  if(b.dataset.u&&b.dataset.u!==P.unit)commit({unit:b.dataset.u});
   if(b.dataset.p){commit({slot_height:+(+b.dataset.p+0.4).toFixed(2)})}
   if(b.dataset.v){document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));setView(b.dataset.v)}
 });
-DEF.forEach(d=>$(d[0]).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isNaN(v)){syncInputs();return}commit({[d[0]]:clampV(d[0],v)})}));
+DEF.forEach(d=>$(d[0]).addEventListener('change',e=>{
+  const v=isLen(d[0])?parseLen(e.target.value):parseFloat(e.target.value);
+  if(isNaN(v)){syncInputs();return}commit({[d[0]]:clampV(d[0],v)});
+}));
+// Enter commits on phones too
+DEF.forEach(d=>$(d[0]).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()}));
 $('truss').addEventListener('change',e=>commit({truss:e.target.value}));
 $('bed').addEventListener('change',e=>commit({bed:e.target.value}));
 $('undo').onclick=()=>{if(!hist.length)return;P=hist.pop();try{localStorage.setItem('riserleg',JSON.stringify(P))}catch(e){}syncInputs();rebuild()};
@@ -258,7 +305,7 @@ function rebuild(){
   slotMesh=new THREE.Mesh(new THREE.BoxGeometry(pw+40,Math.max(ph-0.4,0.5),D+120),slotMat);
   slotMesh.position.set(0,(s[0].y+s[2].y)/2-prof.H/2,0);scene.add(slotMesh);
   placeBed(prof);setView(curView,true);drawDims(prof);stats(prof,D);
-  $('warn').textContent=prof.warn.join(' ');
+  $('warn').textContent=prof.warn.join(' ').replace(/(\d+(?:\.\d+)?) mm/g,(m,n)=>fmtU(+n));
   $('undo').disabled=!hist.length;
 }
 function placeBed(prof){
@@ -291,7 +338,7 @@ function drawDims(prof){
   const r=Math.min(+P.radius,W/2-1,H/2-1);
   const dimH=(x0,x1,y,txt,c)=>`<g stroke="${c}" stroke-width="${sw}"><line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/><line x1="${x0}" y1="${y-4*k}" x2="${x0}" y2="${y+4*k}"/><line x1="${x1}" y1="${y-4*k}" x2="${x1}" y2="${y+4*k}"/></g><text x="${(x0+x1)/2}" y="${y-5*k}" fill="${c}" font-size="${fs}" text-anchor="middle" font-weight="600">${txt}</text>`;
   const dimV=(y0,y1,x,txt,c,anchor)=>`<g stroke="${c}" stroke-width="${sw}"><line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"/><line x1="${x-4*k}" y1="${y0}" x2="${x+4*k}" y2="${y0}"/><line x1="${x-4*k}" y1="${y1}" x2="${x+4*k}" y2="${y1}"/></g><text x="${x+(anchor==='end'?-6:6)*k}" y="${(y0+y1)/2+fs/3}" fill="${c}" font-size="${fs}" text-anchor="${anchor}" font-weight="600">${txt}</text>`;
-  const s=holes[0],f=n=>(+n).toFixed(n%1?1:0);
+  const s=holes[0],f=n=>P.unit==='in'?fmtIn(n)+'"':(+n).toFixed(n%1?1:0);
   svg.innerHTML=`
    <rect x="0" y="0" width="${W}" height="${H}" rx="${r}" fill="var(--ink)" opacity=".88"/>
    ${holes.map((p,i)=>`<polygon points="${poly(p)}" fill="${i?'var(--field)':'#ffb40055'}" stroke="${i?'none':'#ffb400'}" stroke-width="${sw}"/>`).join('')}
@@ -305,7 +352,7 @@ function stats(prof,D){
   const solid=(prof.W*prof.H-prof.holes.reduce((s,p)=>s+area(p),0))*D/1000; // cm³ (approx, ignores corner radius)
   const g=solid*1.24,b=+P.bed,fits=prof.W<=b-10&&prof.H<=b-10,fitsMany=Math.floor((b-10)/(prof.H+5))*Math.max(1,Math.floor((b-10)/(prof.W+5)));
   $('stats').innerHTML=[
-   ['Size',`${prof.W.toFixed(1)} × ${prof.H.toFixed(0)} × ${D}`],
+   ['Size',`${fmt(prof.W)} × ${fmt(prof.H)} × ${fmt(D)}${P.unit==='in'?' in':' mm'}`],
    ['Solid volume',solid.toFixed(0)+' cm³'],
    ['PLA, 100% infill',`${g.toFixed(0)} g × ${P.qty} = ${(g*P.qty).toFixed(0)} g`],
    ['Bed fit',fits?`Yes · ${Math.max(1,fitsMany)} per plate`:'Too large']
