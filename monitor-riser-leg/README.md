@@ -25,7 +25,7 @@ node tools/gen-riser-stl.js monitor-riser-leg/index.html monitor-riser-leg/model
 | Slot width `slot_width` | 200 (inside the frame) |
 | Slot height `slot_height` | 18 (panel thickness plus clearance; the editor's panel buttons add 0.4) |
 | Overall height `overall_height` | 160 |
-| Leg thickness `depth` | 30 |
+| Depth `depth` | 30 |
 | Wall `wall` | 9 (outer frame and the divider under the slot) |
 | Outer corner radius `radius` | 4 |
 | Corner gussets `truss` | all (all four corners of the lower bay); or top (the two under the slot), or none |
