@@ -13,7 +13,7 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 const defSrc = html.match(/const DEF=(\[[\s\S]*?\]);/)[1];
 const DEF = new Function('return ' + defSrc)();
 const P = Object.fromEntries(DEF.map(d => [d[0], d[3]]));
-P.truss = 'all';
+P.truss = html.match(/DEFAULTS\.truss='(\w+)'/)[1];   // gusset style default from the page
 
 // Profile code (clip / side / rect / area / profile) lives between these markers
 const geo = html.split('/*GEO-START*/')[1].split('/*GEO-END*/')[0];

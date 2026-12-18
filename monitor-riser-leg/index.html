@@ -110,7 +110,7 @@ select{height:44px;border-radius:10px;border:1px solid var(--line);background:va
   <fieldset>
     <legend>Bracing</legend>
     <div class="row"><label for="truss">Corner gussets</label>
-      <select id="truss"><option value="all">All four corners</option><option value="top">Top corners only (under the slot)</option><option value="none">None (open frame)</option></select>
+      <select id="truss"><option value="none">None (open frame)</option><option value="all">All four corners</option><option value="top">Top corners only (under the slot)</option></select>
     </div>
     <div id="g-truss"></div>
   </fieldset>
@@ -130,23 +130,23 @@ select{height:44px;border-radius:10px;border:1px solid var(--line);background:va
 {
 // ---- parameter definitions: [id, label, hint, default, min, max, step, group]
 const DEF=[
- ['slot_width','Slot width','inner, panel depth side',200,20,600,1,'slot'],
- ['slot_height','Slot height','inner opening',18,2,120,0.5,'slot'],
- ['overall_height','Overall height','',160,40,600,1,'frame'],
- ['depth','Depth','how thick the leg is (the 30 in 218 × 160 × 30)',30,4,120,1,'frame'],
+ ['slot_width','Slot width','inner, panel depth side',152.4,20,600,1,'slot'],
+ ['slot_height','Slot height','inner opening',19.45,2,120,0.5,'slot'],
+ ['overall_height','Overall height','',177.8,40,600,1,'frame'],
+ ['depth','Depth','how thick the leg is (front to back)',25.4,4,120,1,'frame'],
  ['wall','Wall thickness','outer frame + divider',9,2,30,0.5,'frame'],
  ['radius','Outer corner radius','',4,0,30,0.5,'frame'],
  ['gusset','Gusset size','leg length of each triangle',25,2,200,1,'truss'],
- ['qty','Quantity','legs to print',2,1,12,1,'print'],
+ ['qty','Quantity','legs to print',1,1,12,1,'print'],
 ];
 const DEFAULTS=Object.fromEntries(DEF.map(d=>[d[0],d[3]]));
-DEFAULTS.truss='all';DEFAULTS.bed='256';DEFAULTS.unit='mm';
+DEFAULTS.truss='none';DEFAULTS.bed='256';DEFAULTS.unit='mm';
 const PANELS=[['6 mm',6],['1/4"',6.35],['12 mm',12],['1/2"',12.7],['15 mm',15],['5/8"',15.9],['18 mm',18],['3/4"',19.05],['25 mm',25]];
 
 const $=id=>document.getElementById(id);
 let P={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('riserleg')||'null');if(s)P={...P,...s}}catch(e){}
-if(!['top','all','none'].includes(P.truss))P.truss='all'; // saved state from the old V-brace version
+if(!['top','all','none'].includes(P.truss))P.truss='none'; // saved state from the old V-brace version
 if(P.gusset==null)P.gusset=DEFAULTS.gusset;
 if(P.unit!=='in')P.unit='mm';
 
