@@ -1,6 +1,6 @@
 # Monitor riser leg
 
-A leg for a monitor riser or shelf. It is a rectangular frame with a slot along the top that holds a flat panel, such as a plywood board, and small triangular gussets in the corners under the slot for stiffness. Print two or more and slide a board through their slots.
+A leg for a monitor riser or shelf. It is a rectangular frame with a slot along the top that holds a flat panel, such as a plywood board, and small triangular gussets in all four corners of the lower bay for stiffness. Print two or more and slide a board through their slots.
 
 ## Files
 
@@ -28,7 +28,7 @@ node tools/gen-riser-stl.js monitor-riser-leg/index.html monitor-riser-leg/model
 | Leg thickness `depth` | 30 |
 | Wall `wall` | 9 (outer frame and the divider under the slot) |
 | Outer corner radius `radius` | 4 |
-| Corner gussets `truss` | top (the two corners under the slot); or all four corners, or none |
+| Corner gussets `truss` | all (all four corners of the lower bay); or top (the two under the slot), or none |
 | Gusset size `gusset` | 25 (length of each triangle's legs, 45°) |
 
 The overall width is `slot_width + 2 × wall` (218 by default).
@@ -36,5 +36,5 @@ The overall width is `slot_width + 2 × wall` (218 by default).
 ## Printing
 
 - The STL lies flat, so the profile prints in the XY plane and the slot is open on both faces.
-- Solid volume is about 267 cm³, roughly 330 g of PLA per leg at 100% infill; normal walls and 15–20% infill use far less.
+- Solid volume is about 286 cm³, roughly 355 g of PLA per leg at 100% infill; normal walls and 15–20% infill use far less.
 - Measure your panel first. Real plywood is often thinner than its nominal size.

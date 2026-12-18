@@ -104,7 +104,7 @@ select{height:44px;border-radius:10px;border:1px solid var(--line);background:va
   <fieldset>
     <legend>Bracing</legend>
     <div class="row"><label for="truss">Corner gussets</label>
-      <select id="truss"><option value="top">Top corners (under the slot)</option><option value="all">All four corners</option><option value="none">None (open frame)</option></select>
+      <select id="truss"><option value="all">All four corners</option><option value="top">Top corners only (under the slot)</option><option value="none">None (open frame)</option></select>
     </div>
     <div id="g-truss"></div>
   </fieldset>
@@ -134,13 +134,13 @@ const DEF=[
  ['qty','Quantity','legs to print',2,1,12,1,'print'],
 ];
 const DEFAULTS=Object.fromEntries(DEF.map(d=>[d[0],d[3]]));
-DEFAULTS.truss='top';DEFAULTS.bed='256';
+DEFAULTS.truss='all';DEFAULTS.bed='256';
 const PANELS=[['6 mm',6],['1/4"',6.35],['12 mm',12],['1/2"',12.7],['15 mm',15],['5/8"',15.9],['18 mm',18],['3/4"',19.05],['25 mm',25]];
 
 const $=id=>document.getElementById(id);
 let P={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('riserleg')||'null');if(s)P={...P,...s}}catch(e){}
-if(!['top','all','none'].includes(P.truss))P.truss='top'; // saved state from the old V-brace version
+if(!['top','all','none'].includes(P.truss))P.truss='all'; // saved state from the old V-brace version
 if(P.gusset==null)P.gusset=DEFAULTS.gusset;
 const hist=[];
 

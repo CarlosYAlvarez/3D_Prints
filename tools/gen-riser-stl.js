@@ -13,7 +13,7 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 const defSrc = html.match(/const DEF=(\[[\s\S]*?\]);/)[1];
 const DEF = new Function('return ' + defSrc)();
 const P = Object.fromEntries(DEF.map(d => [d[0], d[3]]));
-P.truss = 'top';
+P.truss = 'all';
 
 // Profile code (clip / side / rect / area / profile) lives between these markers
 const geo = html.split('/*GEO-START*/')[1].split('/*GEO-END*/')[0];
