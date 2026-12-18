@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riser leg editor</title>
-<meta name="claude:search" content="A parametric editor for a 3D-printable monitor riser or shelf leg: a rectangular frame with an adjustable top slot that holds a panel, plus a V-shaped truss. Change the slot width and height, overall height, depth, wall and strut thickness and watch a live 3D model and a dimensioned front view update, then export an STL. Similar to a customizer or OpenSCAD-style configurator.">
+<meta name="claude:search" content="A parametric editor for a 3D-printable monitor riser or shelf leg: a rectangular frame with an adjustable top slot that holds a panel, plus triangular corner gussets. Change the slot width and height, overall height, depth, wall thickness and gusset size and watch a live 3D model and a dimensioned front view update, then export an STL. Similar to a customizer or OpenSCAD-style configurator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -102,9 +102,9 @@ select{height:44px;border-radius:10px;border:1px solid var(--line);background:va
     <div id="g-frame"></div>
   </fieldset>
   <fieldset>
-    <legend>Truss</legend>
-    <div class="row"><label for="truss">Style</label>
-      <select id="truss"><option value="v">V brace (original)</option><option value="vert">Single vertical post</option><option value="none">Open (no truss)</option></select>
+    <legend>Bracing</legend>
+    <div class="row"><label for="truss">Corner gussets</label>
+      <select id="truss"><option value="top">Top corners (under the slot)</option><option value="all">All four corners</option><option value="none">None (open frame)</option></select>
     </div>
     <div id="g-truss"></div>
   </fieldset>
@@ -130,18 +130,18 @@ const DEF=[
  ['depth','Leg thickness','extrusion depth',30,4,120,1,'frame'],
  ['wall','Wall thickness','outer frame + divider',9,2,30,0.5,'frame'],
  ['radius','Outer corner radius','',4,0,30,0.5,'frame'],
- ['strut','Strut thickness','',9,2,30,0.5,'truss'],
- ['stub','Post length','below divider, V style',22,0,300,1,'truss'],
- ['foot','Foot inset','from inner corner',8,0,200,1,'truss'],
+ ['gusset','Gusset size','leg length of each triangle',25,2,200,1,'truss'],
  ['qty','Quantity','legs to print',2,1,12,1,'print'],
 ];
 const DEFAULTS=Object.fromEntries(DEF.map(d=>[d[0],d[3]]));
-DEFAULTS.truss='v';DEFAULTS.bed='256';
+DEFAULTS.truss='top';DEFAULTS.bed='256';
 const PANELS=[['6 mm',6],['1/4"',6.35],['12 mm',12],['1/2"',12.7],['15 mm',15],['5/8"',15.9],['18 mm',18],['3/4"',19.05],['25 mm',25]];
 
 const $=id=>document.getElementById(id);
 let P={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('riserleg')||'null');if(s)P={...P,...s}}catch(e){}
+if(!['top','all','none'].includes(P.truss))P.truss='top'; // saved state from the old V-brace version
+if(P.gusset==null)P.gusset=DEFAULTS.gusset;
 const hist=[];
 
 // ---- build controls
@@ -199,28 +199,27 @@ const rect=(x0,y0,x1,y1)=>[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
 const area=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a.x*b.y-b.x*a.y},0))/2;
 
 function profile(){
-  const t=+P.wall,sw=+P.slot_width,sh=+P.slot_height,W=sw+2*t,H=+P.overall_height,s=+P.strut,warn=[];
+  const t=+P.wall,sw=+P.slot_width,sh=+P.slot_height,W=sw+2*t,H=+P.overall_height,warn=[];
   const yb=H-t-sh-t; // top of lower bay (under divider)
   const holes=[rect(t,H-t-sh,W-t,H-t)];
-  let lower=[];
-  if(yb-t<2){warn.push('Overall height is too small for this slot and wall; no lower bay.')}
-  else{
-    const R=rect(t,t,W-t,yb),cx=W/2,h=s/2;
-    if(P.truss==='none')lower=[R];
-    else if(P.truss==='vert')lower=[clip(R,-1,0,-(cx-h)),clip(R,1,0,cx+h)];
-    else{
-      const maxFoot=Math.max(0,(W-2*t)/2-s*1.5);
-      const foot=Math.min(+P.foot,maxFoot);if(+P.foot>maxFoot)warn.push('Foot inset limited to '+maxFoot.toFixed(1)+' mm.');
-      const stub=Math.min(+P.stub,yb-t-s*2);if(+P.stub>stub)warn.push('Post length limited to '+Math.max(0,stub).toFixed(1)+' mm.');
-      const A={x:cx,y:yb-Math.max(0,stub)},Lf={x:t+foot,y:t},Rf={x:W-t-foot,y:t};
-      const mid={x:cx,y:t+0.01},tl={x:t+0.01,y:yb-0.01},tr={x:W-t-0.01,y:yb-0.01};
-      let left=clip(R,-1,0,-(cx-h));left=side(left,A,Lf,tl,h);
-      let right=clip(R,1,0,cx+h);right=side(right,A,Rf,tr,h);
-      let m=side(R,A,Lf,mid,h);m=side(m,A,Rf,mid,h);
-      lower=[left,m,right];
+  if(yb-t<2){warn.push('Overall height is too small for this slot and wall; no lower bay.');return {W,H,t,holes,warn}}
+  // lower bay, then cut each corner off with a 45° line: what's cut off stays solid (the gusset)
+  let bay=rect(t,t,W-t,yb);
+  if(P.truss!=='none'){
+    const bayW=W-2*t,bayH=yb-t,both=P.truss==='all';
+    const maxG=Math.max(0,Math.min(bayW/2-2,both?bayH/2-1:bayH-1));
+    const g=Math.min(+P.gusset,maxG);if(+P.gusset>maxG)warn.push('Gusset size limited to '+maxG.toFixed(1)+' mm.');
+    if(g>0){
+      // keep x+y >= c style half-planes; each line joins the two points g away from a corner
+      bay=clip(bay,1,-1,(t)-(yb-g));          // top-left:  through (t,yb-g)-(t+g,yb), keep below-right
+      bay=clip(bay,-1,-1,-(W-t)-(yb-g));      // top-right: through (W-t,yb-g)-(W-t-g,yb), keep below-left
+      if(both){
+        bay=clip(bay,1,1,t+t+g);              // bottom-left:  x+y >= t+(t+g)
+        bay=clip(bay,-1,1,-(W-t)+t+g);        // bottom-right: -x+y >= -(W-t)+(t+g)
+      }
     }
   }
-  lower.filter(p=>p.length>2&&area(p)>4).forEach(p=>holes.push(p));
+  if(bay.length>2&&area(bay)>4)holes.push(bay);
   return {W,H,t,holes,warn};
 }
 
