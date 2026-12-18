@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riser leg editor</title>
+<meta name="claude:search" content="A parametric editor for a 3D-printable monitor riser or shelf leg: a rectangular frame with an adjustable top slot that holds a panel, plus a V-shaped truss. Change the slot width and height, overall height, depth, wall and strut thickness and watch a live 3D model and a dimensioned front view update, then export an STL. Similar to a customizer or OpenSCAD-style configurator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6eb,#262b35);--field:light-dark(#f3f5f8,#181c24);--blue:#0a5cff;--amber:#ffb400;--red:#e6261f;--green:#00a05a;--view:#14171d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:800;font-size:clamp(28px,4.5vw,44px);line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;padding:20px clamp(16px,3vw,32px) 14px;max-width:1400px;margin:auto}
+header p{margin:6px 0 0;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+</style>
+<header>
+  <div>
+    <h1>Riser leg editor</h1>
+    <p>Monitor riser / shelf leg with an adjustable top slot. All sizes in mm.</p>
+  </div>
+  <div class="acts">
+    <button class="btn" id="undo" type="button">Undo</button>
+    <button class="btn" id="reset" type="button">Reset</button>
+    <button class="btn" id="copy" type="button">Copy parameters</button>
+    <button class="btn pri" id="stl" type="button">Export STL</button>
+  </div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;padding:0 clamp(16px,3vw,32px) 32px;max-width:1400px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{display:grid;gap:14px;align-content:start}
+.view{position:relative;background:var(--view);border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-height:62vh;width:100%}
+.view canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;left:12px;bottom:10px;color:#9aa3b2;font-size:13px;pointer-events:none}
+.vbtns{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.vbtns button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #2c323d;background:#1c2029;color:#e6e9ee;font-size:14px;cursor:pointer}
+.vbtns button[aria-pressed=true]{background:var(--amber);color:#111;border-color:var(--amber)}
+.front{background:var(--field);border-radius:16px;padding:10px}
+.front svg{display:block;width:100%;height:auto}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;padding:4px 2px}
+.stats div{font-size:14px;color:var(--mut)}
+.stats b{display:block;font-size:24px;color:var(--ink);font-weight:800;line-height:1.15}
+.warn{color:var(--red);font-weight:600;font-size:14px;margin:0}
+</style>
+<main>
+<section class="stage">
+  <div class="view" id="view">
+    <div class="vbtns">
+      <button type="button" data-v="iso" aria-pressed="true">3D</button>
+      <button type="button" data-v="front" aria-pressed="false">Front</button>
+      <button type="button" data-v="flat" aria-pressed="false">Print bed</button>
+    </div>
+    <span class="hint">Drag to orbit · pinch or scroll to zoom</span>
+  </div>
+  <div class="front"><svg id="dim" viewBox="0 0 400 300" role="img" aria-label="Dimensioned front view"></svg></div>
+  <div class="stats" id="stats"></div>
+  <p class="warn" id="warn"></p>
+</section>
+
+<style>
+.panel{display:grid;gap:18px;align-content:start}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}
+legend{font-weight:800;font-size:18px;margin-bottom:8px;padding:0}
+.slotbox{border-left:6px solid var(--amber);padding-left:14px}
+.row label{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:4px}
+.row label span{color:var(--mut);font-weight:400}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px}
+.ctl input{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 12px;width:100%}
+.ctl button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-size:22px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
+.chips button:hover{border-color:var(--amber)}
+select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 10px;width:100%;font-size:16px}
+.note{font-size:13px;color:var(--mut);margin:0}
+</style>
+<section class="panel" id="panel">
+  <fieldset class="slotbox">
+    <legend>Top slot</legend>
+    <div id="g-slot"></div>
+    <div>
+      <p class="note" style="margin-bottom:6px">Fit a panel: sets slot height to panel + 0.4 mm clearance</p>
+      <div class="chips" id="panels"></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Frame</legend>
+    <div id="g-frame"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Truss</legend>
+    <div class="row"><label for="truss">Style</label>
+      <select id="truss"><option value="v">V brace (original)</option><option value="vert">Single vertical post</option><option value="none">Open (no truss)</option></select>
+    </div>
+    <div id="g-truss"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Print check</legend>
+    <div class="row"><label for="bed">Printer bed</label>
+      <select id="bed"><option value="256">256 × 256 (Bambu X1/P1)</option><option value="180">180 × 180 (Bambu A1 mini)</option><option value="300">300 × 300 (Creality CR-10)</option><option value="220">220 × 220 (Ender 3)</option></select>
+    </div>
+    <div id="g-print"></div>
+  </fieldset>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// ---- parameter definitions: [id, label, hint, default, min, max, step, group]
+const DEF=[
+ ['slot_width','Slot width','inner, panel depth side',200,20,600,1,'slot'],
+ ['slot_height','Slot height','inner opening',18,2,120,0.5,'slot'],
+ ['overall_height','Overall height','',160,40,600,1,'frame'],
+ ['depth','Leg thickness','extrusion depth',30,4,120,1,'frame'],
+ ['wall','Wall thickness','outer frame + divider',9,2,30,0.5,'frame'],
+ ['radius','Outer corner radius','',4,0,30,0.5,'frame'],
+ ['strut','Strut thickness','',9,2,30,0.5,'truss'],
+ ['stub','Post length','below divider, V style',22,0,300,1,'truss'],
+ ['foot','Foot inset','from inner corner',8,0,200,1,'truss'],
+ ['qty','Quantity','legs to print',2,1,12,1,'print'],
+];
+const DEFAULTS=Object.fromEntries(DEF.map(d=>[d[0],d[3]]));
+DEFAULTS.truss='v';DEFAULTS.bed='256';
+const PANELS=[['6 mm',6],['1/4"',6.35],['12 mm',12],['1/2"',12.7],['15 mm',15],['5/8"',15.9],['18 mm',18],['3/4"',19.05],['25 mm',25]];
+
+const $=id=>document.getElementById(id);
+let P={...DEFAULTS};
+try{const s=JSON.parse(localStorage.getItem('riserleg')||'null');if(s)P={...P,...s}}catch(e){}
+const hist=[];
+
+// ---- build controls
+for(const g of ['slot','frame','truss','print']){
+  $('g-'+g).innerHTML=DEF.filter(d=>d[7]===g).map(([id,l,h,,mn,mx,st])=>
+   `<div class="row" style="margin-bottom:12px"><label for="${id}">${l}<span>${h}</span></label>
+    <div class="ctl"><input id="${id}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}">
+    <button type="button" data-k="${id}" data-d="-1" aria-label="Decrease ${l}">−</button>
+    <button type="button" data-k="${id}" data-d="1" aria-label="Increase ${l}">+</button></div></div>`).join('');
+}
+$('panels').innerHTML=PANELS.map(([n,v])=>`<button type="button" data-p="${v}">${n}</button>`).join('');
+
+function syncInputs(){DEF.forEach(d=>$(d[0]).value=P[d[0]]);$('truss').value=P.truss;$('bed').value=P.bed}
+function commit(next){
+  hist.push({...P});if(hist.length>100)hist.shift();
+  P={...P,...next};
+  try{localStorage.setItem('riserleg',JSON.stringify(P))}catch(e){}
+  syncInputs();rebuild();
+}
+const clampV=(id,v)=>{const d=DEF.find(x=>x[0]===id);return Math.min(d[5],Math.max(d[4],Math.round(v/d[6])*d[6]))};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){const d=DEF.find(x=>x[0]===b.dataset.k);commit({[d[0]]:+clampV(d[0],+P[d[0]]+d[6]*+b.dataset.d).toFixed(2)})}
+  if(b.dataset.p){commit({slot_height:+(+b.dataset.p+0.4).toFixed(2)})}
+  if(b.dataset.v){document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));setView(b.dataset.v)}
+});
+DEF.forEach(d=>$(d[0]).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isNaN(v)){syncInputs();return}commit({[d[0]]:clampV(d[0],v)})}));
+$('truss').addEventListener('change',e=>commit({truss:e.target.value}));
+$('bed').addEventListener('change',e=>commit({bed:e.target.value}));
+$('undo').onclick=()=>{if(!hist.length)return;P=hist.pop();try{localStorage.setItem('riserleg',JSON.stringify(P))}catch(e){}syncInputs();rebuild()};
+$('reset').onclick=()=>commit({...DEFAULTS});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(P,null,2));flash('copy','Copied')}catch(e){flash('copy','Copy blocked')}};
+function flash(id,t){const b=$(id),o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent=t;setTimeout(()=>b.textContent=o,1400)}
+
+/*GEO-START*/
+// ---- geometry (2D profile, y up, origin bottom-left)
+// clip convex polygon to half-plane a*x+b*y >= c (Sutherland–Hodgman)
+function clip(poly,a,b,c){
+  const out=[];
+  for(let i=0;i<poly.length;i++){
+    const p=poly[i],q=poly[(i+1)%poly.length],fp=a*p.x+b*p.y-c,fq=a*q.x+b*q.y-c;
+    if(fp>=0)out.push(p);
+    if((fp>=0)!==(fq>=0)){const t=fp/(fp-fq);out.push({x:p.x+t*(q.x-p.x),y:p.y+t*(q.y-p.y)})}
+  }
+  return out;
+}
+// keep the side of line p0→p1 that contains point `test`, offset inward by d
+function side(poly,p0,p1,test,d){
+  const dx=p1.x-p0.x,dy=p1.y-p0.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  const s=Math.sign(nx*(test.x-p0.x)+ny*(test.y-p0.y))||1;
+  return clip(poly,s*nx,s*ny,s*(nx*p0.x+ny*p0.y)+d);
+}
+const rect=(x0,y0,x1,y1)=>[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+const area=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a.x*b.y-b.x*a.y},0))/2;
+
+function profile(){
+  const t=+P.wall,sw=+P.slot_width,sh=+P.slot_height,W=sw+2*t,H=+P.overall_height,s=+P.strut,warn=[];
+  const yb=H-t-sh-t; // top of lower bay (under divider)
+  const holes=[rect(t,H-t-sh,W-t,H-t)];
+  let lower=[];
+  if(yb-t<2){warn.push('Overall height is too small for this slot and wall; no lower bay.')}
+  else{
+    const R=rect(t,t,W-t,yb),cx=W/2,h=s/2;
+    if(P.truss==='none')lower=[R];
+    else if(P.truss==='vert')lower=[clip(R,-1,0,-(cx-h)),clip(R,1,0,cx+h)];
+    else{
+      const maxFoot=Math.max(0,(W-2*t)/2-s*1.5);
+      const foot=Math.min(+P.foot,maxFoot);if(+P.foot>maxFoot)warn.push('Foot inset limited to '+maxFoot.toFixed(1)+' mm.');
+      const stub=Math.min(+P.stub,yb-t-s*2);if(+P.stub>stub)warn.push('Post length limited to '+Math.max(0,stub).toFixed(1)+' mm.');
+      const A={x:cx,y:yb-Math.max(0,stub)},Lf={x:t+foot,y:t},Rf={x:W-t-foot,y:t};
+      const mid={x:cx,y:t+0.01},tl={x:t+0.01,y:yb-0.01},tr={x:W-t-0.01,y:yb-0.01};
+      let left=clip(R,-1,0,-(cx-h));left=side(left,A,Lf,tl,h);
+      let right=clip(R,1,0,cx+h);right=side(right,A,Rf,tr,h);
+      let m=side(R,A,Lf,mid,h);m=side(m,A,Rf,mid,h);
+      lower=[left,m,right];
+    }
+  }
+  lower.filter(p=>p.length>2&&area(p)>4).forEach(p=>holes.push(p));
+  return {W,H,t,holes,warn};
+}
+
+/*GEO-END*/
+// ---- Three.js scene
+const view=$('view'),renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x14171d);
+const cam=new THREE.PerspectiveCamera(35,4/3,1,5000);
+const ctrl=new THREE.OrbitControls(cam,renderer.domElement);ctrl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(300,500,400);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.25);fill.position.set(-400,-100,-300);scene.add(fill);
+const mat=new THREE.MeshStandardMaterial({color:0xe9eaee,roughness:0.55,metalness:0.02});
+const slotMat=new THREE.MeshStandardMaterial({color:0xffb400,roughness:0.6,transparent:true,opacity:0.35});
+const bedMat=new THREE.MeshStandardMaterial({color:0x2a2f38,roughness:0.9});
+let mesh,slotMesh,bed,geom,curView='iso',dims;
+
+function shapeFrom(prof){
+  const {W,H,holes}=prof,r=Math.min(+P.radius,W/2-1,H/2-1),sh=new THREE.Shape();
+  sh.moveTo(r,0);sh.lineTo(W-r,0);sh.quadraticCurveTo(W,0,W,r);sh.lineTo(W,H-r);sh.quadraticCurveTo(W,H,W-r,H);
+  sh.lineTo(r,H);sh.quadraticCurveTo(0,H,0,H-r);sh.lineTo(0,r);sh.quadraticCurveTo(0,0,r,0);
+  holes.forEach(p=>{const h=new THREE.Path();h.moveTo(p[0].x,p[0].y);p.slice(1).forEach(q=>h.lineTo(q.x,q.y));h.closePath();sh.holes.push(h)});
+  return sh;
+}
+
+function rebuild(){
+  const prof=profile(),D=+P.depth;dims=prof;
+  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}
+  if(slotMesh){scene.remove(slotMesh);slotMesh.geometry.dispose()}
+  geom=new THREE.ExtrudeGeometry(shapeFrom(prof),{depth:D,bevelEnabled:false,curveSegments:8});
+  geom.computeVertexNormals();
+  mesh=new THREE.Mesh(geom,mat);mesh.position.set(-prof.W/2,-prof.H/2,-D/2);scene.add(mesh);
+  // ghost panel showing what sits in the slot
+  const s=prof.holes[0],pw=s[1].x-s[0].x,ph=s[2].y-s[1].y;
+  slotMesh=new THREE.Mesh(new THREE.BoxGeometry(pw+40,Math.max(ph-0.4,0.5),D+120),slotMat);
+  slotMesh.position.set(0,(s[0].y+s[2].y)/2-prof.H/2,0);scene.add(slotMesh);
+  placeBed(prof);setView(curView,true);drawDims(prof);stats(prof,D);
+  $('warn').textContent=prof.warn.join(' ');
+  $('undo').disabled=!hist.length;
+}
+function placeBed(prof){
+  if(bed){scene.remove(bed);bed.geometry.dispose()}
+  const b=+P.bed;bed=new THREE.Mesh(new THREE.BoxGeometry(b,2,b),bedMat);scene.add(bed);
+}
+function setView(v,keep){
+  curView=v;const {W,H}=dims,D=+P.depth,R=Math.max(W,H,+P.bed*0.6);
+  if(v==='flat'){ // lying on the bed, as it prints
+    mesh.rotation.set(-Math.PI/2,0,0);mesh.position.set(-W/2,0,H/2);slotMesh.visible=false;bed.visible=true;bed.position.set(0,-1,0);
+    if(!keep||1){cam.position.set(0,R*1.5,R*1.25);ctrl.target.set(0,0,0)}
+  }else{
+    mesh.rotation.set(0,0,0);mesh.position.set(-W/2,-H/2,-D/2);slotMesh.visible=true;bed.visible=false;
+    const M=Math.max(W,H);
+    if(v==='front')cam.position.set(0,0,M*2.3);else cam.position.set(M*1.1,M*0.75,M*1.7);
+    ctrl.target.set(0,0,0);
+  }
+  ctrl.update();
+}
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(view);
+(function loop(){requestAnimationFrame(loop);ctrl.update();renderer.render(scene,cam)})();
+
+// ---- dimensioned front view (SVG)
+function drawDims(prof){
+  const {W,H,t,holes}=prof,pad=46,vw=W+pad*2+30,vh=H+pad*2,svg=$('dim');
+  svg.setAttribute('viewBox',`${-pad-30} ${-pad} ${vw} ${vh}`);
+  const Y=y=>H-y,k=Math.max(W,H)/300,fs=11*k,sw=1.1*k;
+  const poly=p=>p.map(q=>`${q.x.toFixed(2)},${Y(q.y).toFixed(2)}`).join(' ');
+  const r=Math.min(+P.radius,W/2-1,H/2-1);
+  const dimH=(x0,x1,y,txt,c)=>`<g stroke="${c}" stroke-width="${sw}"><line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/><line x1="${x0}" y1="${y-4*k}" x2="${x0}" y2="${y+4*k}"/><line x1="${x1}" y1="${y-4*k}" x2="${x1}" y2="${y+4*k}"/></g><text x="${(x0+x1)/2}" y="${y-5*k}" fill="${c}" font-size="${fs}" text-anchor="middle" font-weight="600">${txt}</text>`;
+  const dimV=(y0,y1,x,txt,c,anchor)=>`<g stroke="${c}" stroke-width="${sw}"><line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"/><line x1="${x-4*k}" y1="${y0}" x2="${x+4*k}" y2="${y0}"/><line x1="${x-4*k}" y1="${y1}" x2="${x+4*k}" y2="${y1}"/></g><text x="${x+(anchor==='end'?-6:6)*k}" y="${(y0+y1)/2+fs/3}" fill="${c}" font-size="${fs}" text-anchor="${anchor}" font-weight="600">${txt}</text>`;
+  const s=holes[0],f=n=>(+n).toFixed(n%1?1:0);
+  svg.innerHTML=`
+   <rect x="0" y="0" width="${W}" height="${H}" rx="${r}" fill="var(--ink)" opacity=".88"/>
+   ${holes.map((p,i)=>`<polygon points="${poly(p)}" fill="${i?'var(--field)':'#ffb40055'}" stroke="${i?'none':'#ffb400'}" stroke-width="${sw}"/>`).join('')}
+   ${dimH(0,W,-14*k,f(W)+' overall','var(--blue)')}
+   ${dimH(s[0].x,s[1].x,Y(s[2].y)+(s[2].y-s[1].y)/2+fs/3,'slot '+f(+P.slot_width),'#b37e00')}
+   ${dimV(0,H,-14*k,f(H),'var(--blue)','end')}
+   ${dimV(Y(s[2].y),Y(s[1].y),W+12*k,'slot '+f(+P.slot_height),'#b37e00','start')}
+   ${dimH(0,t,H+16*k,'wall '+f(t),'var(--mut)')}`;
+}
+function stats(prof,D){
+  const solid=(prof.W*prof.H-prof.holes.reduce((s,p)=>s+area(p),0))*D/1000; // cm³ (approx, ignores corner radius)
+  const g=solid*1.24,b=+P.bed,fits=prof.W<=b-10&&prof.H<=b-10,fitsMany=Math.floor((b-10)/(prof.H+5))*Math.max(1,Math.floor((b-10)/(prof.W+5)));
+  $('stats').innerHTML=[
+   ['Size',`${prof.W.toFixed(1)} × ${prof.H.toFixed(0)} × ${D}`],
+   ['Solid volume',solid.toFixed(0)+' cm³'],
+   ['PLA, 100% infill',`${g.toFixed(0)} g × ${P.qty} = ${(g*P.qty).toFixed(0)} g`],
+   ['Bed fit',fits?`Yes · ${Math.max(1,fitsMany)} per plate`:'Too large']
+  ].map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join('');
+}
+
+// ---- binary STL export
+function stlBytes(){
+  const g=geom.index?geom.toNonIndexed():geom,pos=g.attributes.position.array,n=pos.length/9;
+  const buf=new ArrayBuffer(84+50*n),dv=new DataView(buf);
+  const hdr='riser leg '+JSON.stringify({w:dims.W,h:dims.H,d:+P.depth});
+  for(let i=0;i<80;i++)dv.setUint8(i,i<hdr.length?hdr.charCodeAt(i)&127:32);
+  dv.setUint32(80,n,true);
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),nm=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();
+  let o=84;
+  for(let i=0;i<n;i++){
+    a.fromArray(pos,i*9);b.fromArray(pos,i*9+3);c.fromArray(pos,i*9+6);
+    nm.crossVectors(e1.subVectors(b,a),e2.subVectors(c,a)).normalize();
+    for(const v of [nm,a,b,c]){dv.setFloat32(o,v.x,true);dv.setFloat32(o+4,v.y,true);dv.setFloat32(o+8,v.z,true);o+=12}
+    dv.setUint16(o,0,true);o+=2;
+  }
+  return new Uint8Array(buf);
+}
+let dl=null;
+// inside a Claude artifact use its downloads capability; opened standalone (file / GitHub Pages) fall back to a plain <a download>
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
+$('stl').onclick=async()=>{
+  const name=`riser_leg_${dims.W.toFixed(0)}x${dims.H.toFixed(0)}x${P.depth}_slot${P.slot_height}.stl`;
+  const blob=new Blob([stlBytes()],{type:'model/stl'});
+  if(dl){try{await dl.save({filename:name,data:blob});flash('stl','Saved')}catch(e){flash('stl','Not saved')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+};
+
+syncInputs();resize();rebuild();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
