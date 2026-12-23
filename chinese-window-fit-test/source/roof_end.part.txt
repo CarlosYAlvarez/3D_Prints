@@ -1,0 +1,18 @@
+partdown 2
+part "Roof end" {
+  material "PLA"
+  color "#b8322a"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // The real right eave half. It follows that file, so the fits carry over.
+  whole = import("eave_right.part")
+  // Only the block that drops over the frame's tab and takes the key.
+  sketch keep_plan on xz { keep_area = rect(80, 28, center: [160, 233]) }
+  end_only = cut(keep_plan, outside: true)
+  front_off = cut(above: xz(20))
+
+  frame at_wall = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame key_seat = place(origin: [166, 0, 234], z: [1, 0, 0], x: [0, 0, 1])
+  frame print_bed = place(origin: [145, -20, 236], z: [0, -1, 0])
+}

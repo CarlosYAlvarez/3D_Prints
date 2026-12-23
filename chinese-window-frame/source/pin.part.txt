@@ -1,0 +1,12 @@
+partdown 2
+part "Hinge pin" {
+  material "PLA"
+  color "#484848"
+  bought
+  designation "1.75 mm filament x {length}"
+  param length: length = 222 in 200..225 "Length"
+  // A straightened offcut of the same black filament.
+  sketch plan on xy { rod = circle(d: 1.75) }
+  rod = extrude(plan, length)
+  frame foot = place(origin: [0, 0, -0.5], z: [0, 0, 1], x: [1, 0, 0])
+}

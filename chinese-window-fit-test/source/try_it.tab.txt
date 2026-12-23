@@ -1,0 +1,10 @@
+{"title":"Try it","about":"Try the canvas, the hinge and the roof key","show":"world","format":"3.134","physics":7,"result":"simulated",
+"place":"workbench","design":{"fixed":true},
+"joints":{"slide_canvas":{"start":70,"friction":"1 N","sound":"plain"},"swing":{"start":0,"friction":"0.005 N·m","sound":"plain"},"pull_key":{"friction":"1 N","sound":"plain"},"lift_roof":{"friction":"0.5 N","sound":"plain"}},
+"grips":{"key":{"kind":"pinch","at":[7.5,-14,0],"from":[0.5,-1,0],"thumb":[0,0,1]},"shutter_corner":{"kind":"pinch","at":[130,-33,20],"from":[-1,-0.4,0],"thumb":[0,1,0]}},
+"camera":{"from":[-14,12],"at":[-20,0,95],"span":900},
+"scenes":[{"title":"Test the fits","seconds":10,"expect":["joint of slide_canvas under 2 mm","joint of swing over 90 deg"],
+"steps":[{"t":0.6,"for":1.6,"drive":"slide_canvas","to":0,"hand":false,"button":"Slide the canvas in"},
+{"t":2.8,"for":1.2,"drive":"swing","to":120,"hand":false,"button":"Swing the shutter corner"},
+{"t":4.6,"for":1.2,"drive":"pull_key","to":36,"hand":false,"button":"Pull the key and lift the roof"},
+{"t":6.2,"for":1.4,"drive":"lift_roof","to":28,"hand":false,"hold":2}]}]}

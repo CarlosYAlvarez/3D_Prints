@@ -1,0 +1,31 @@
+partdown 2
+assembly "Window frame quick test print" {
+  use ring_left = part("ring_left.part")
+  use ring_right = part("ring_right.part")
+  use canvas = part("canvas.part")
+  use wedges = part("wedge.part", copies: 2)
+  use corner = part("corner.part")
+  use shutter_corner = part("shutter_corner.part")
+  use pin = part("pin.part")
+  use tab = part("tab.part")
+  use roof_end = part("roof_end.part")
+  use key = part("eave_key.part")
+
+  // Test 1: both outline halves pushed together round the canvas.
+  joint seam = fixed(ring_right.at_wall, ring_left.at_wall, same_way: true)
+  joint slide_canvas = prismatic(ring_right.canvas_way, canvas.way, same_way: true, limit: 0..80, at: 0)
+  joint wedge_low = fixed(ring_right.low_key, wedges[0].seat, same_way: true)
+  joint wedge_side = fixed(ring_right.side_key, wedges[1].seat, same_way: true)
+
+  // Test 2: the hinge, set down to the right of the outline.
+  frame hinge_spot = place(origin: [95, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint corner_stands = fixed(hinge_spot, corner.at_wall, same_way: true)
+  joint swing = revolute(corner.hinge, shutter_corner.hinge, same_way: true, limit: 0..175 deg, at: 60 deg)
+  joint pin_in = fixed(corner.hinge, pin.foot, same_way: true)
+
+  // Test 3, on the left: the roof end over the frame's tab, locked by the key.
+  frame roof_spot = place(origin: [-430, -90, -234], z: [0, 0, 1], x: [1, 0, 0])
+  joint tab_stands = fixed(roof_spot, tab.at_wall, same_way: true)
+  joint lift_roof = prismatic(tab.at_wall, roof_end.at_wall, same_way: true, limit: 0..30, at: 0)
+  joint pull_key = prismatic(roof_end.key_seat, key.seat, same_way: true, limit: 0..36, at: 0)
+}

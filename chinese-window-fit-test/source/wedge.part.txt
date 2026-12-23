@@ -1,0 +1,20 @@
+partdown 2
+part "Canvas wedge" {
+  material "PLA"
+  color "#b8322a"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  param thick: length = 3 in 2.6..3.2 "Thickness"
+  param gap: length = 0.1 in 0..0.25 "Slot clearance"
+  // It tapers, so it jams in its slot whatever the printer's error, about 1 mm short of the end.
+  let slim = thick * 0.75
+  sketch inner_end on xz(-13) { outline = polygon([[-9.4 + gap, 0], [9.4 - gap, 0], [9.4 - gap - slim, thick], [-9.4 + gap + slim, thick]]) }
+  sketch outer_end on xz(9) { outline = polygon([[-8.3 + gap, 0], [8.3 - gap, 0], [8.3 - gap - slim, thick], [-8.3 + gap + slim, thick]]) }
+  wedge = loft([inner_end, outer_end])
+  // Hole to hook it out with a pen tip.
+  sketch eye_plan on xy(thick) { eye = circle(d: 5, center: [0, 7]) }
+  eye = cut(eye_plan, depth: 5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

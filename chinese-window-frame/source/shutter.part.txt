@@ -1,0 +1,87 @@
+partdown 2
+part "Lattice shutter" {
+  material "PLA"
+  color "#b8322a"
+  made by print(walls: 4, infill: 25, multicolor: true, piece: "shutter")
+  or made by print(process: "SLS"), material "PA12"
+
+  param thick: length = 6 in 5..7 "Shutter thickness"
+  param bar_w: length = 3.2 in 2.4..4 "Lattice bar width"
+  param pin_d: length = 2.2 in 2..2.6 "Hinge hole"
+  let back_y = 29.9
+  let axis_x = 162.5
+  let axis_y = -(back_y + thick / 2)
+
+  // Border that everything hangs on.
+  sketch border_plan on xz(back_y) {
+    outer = rect(158.1, 223.5, center: [79.55, 113.25])
+    window = rect(142.1, 207.5, center: [79.55, 113.25])
+    outline = outer - window
+  }
+  border = extrude(border_plan, thick)
+
+  // Ice-crack lattice: each bar ends on another bar, so none is loose. It sits 1 mm behind the border.
+  sketch lattice_plan on xz(back_y) {
+    bar_0 = stroke([[6.07, 97.99], [153.03, 134.63]], width: bar_w)
+    bar_1 = stroke([[93.00, 7.13], [57.30, 111.79]], width: bar_w)
+    bar_2 = stroke([[102.90, 121.12], [56.80, 219.26]], width: bar_w)
+    bar_3 = stroke([[76.03, 53.77], [152.99, 77.29]], width: bar_w)
+    bar_4 = stroke([[6.19, 150.77], [76.54, 179.59]], width: bar_w)
+    bar_5 = stroke([[6.28, 34.47], [72.91, 69.10]], width: bar_w)
+    bar_6 = stroke([[83.06, 160.99], [152.89, 191.62]], width: bar_w)
+    bar_7 = stroke([[121.67, 66.69], [93.74, 120.85]], width: bar_w)
+    bar_8 = stroke([[61.07, 110.67], [41.22, 166.20]], width: bar_w)
+    bar_9 = stroke([[127.05, 7.24], [101.09, 62.47]], width: bar_w)
+    bar_10 = stroke([[122.89, 177.39], [94.16, 219.06]], width: bar_w)
+    bar_11 = stroke([[66.54, 7.50], [34.57, 50.28]], width: bar_w)
+    bar_12 = stroke([[54.67, 58.50], [25.34, 103.76]], width: bar_w)
+    bar_13 = stroke([[45.50, 165.79], [29.73, 219.40]], width: bar_w)
+    bar_14 = stroke([[131.32, 128.23], [105.71, 172.01]], width: bar_w)
+    bar_15 = stroke([[110.45, 86.27], [152.85, 107.01]], width: bar_w)
+    bar_16 = stroke([[66.35, 82.16], [107.91, 95.52]], width: bar_w)
+    bar_17 = stroke([[6.31, 116.48], [51.24, 141.12]], width: bar_w)
+    bar_18 = stroke([[51.53, 134.41], [89.35, 152.32]], width: bar_w)
+    bar_19 = stroke([[114.26, 32.11], [152.74, 55.35]], width: bar_w)
+    bar_20 = stroke([[75.02, 178.19], [106.26, 203.26]], width: bar_w)
+    bar_21 = stroke([[6.28, 59.96], [42.64, 78.90]], width: bar_w)
+    bar_22 = stroke([[52.09, 25.16], [79.76, 48.81]], width: bar_w)
+    bar_23 = stroke([[6.14, 182.29], [38.43, 193.37]], width: bar_w)
+    bar_24 = stroke([[118.92, 147.46], [152.66, 170.55]], width: bar_w)
+    bar_25 = stroke([[131.00, 95.21], [117.40, 126.76]], width: bar_w)
+    bar_26 = stroke([[86.00, 24.61], [112.47, 40.60]], width: bar_w)
+    bar_27 = stroke([[35.95, 7.12], [23.87, 44.72]], width: bar_w)
+    bar_28 = stroke([[133.54, 182.04], [121.56, 219.38]], width: bar_w)
+    bar_29 = stroke([[38.41, 186.36], [67.70, 198.39]], width: bar_w)
+    bar_30 = stroke([[101.67, 60.59], [84.40, 88.98]], width: bar_w)
+  }
+  lattice = extrude(lattice_plan, thick - 1)
+
+  // Solid half moon behind the pull.
+  sketch moon_plan on xz(back_y) {
+    moon = circle(r: 28.5, center: [0.5, 113]) & rect(40, 80, center: [20.5, 113])
+  }
+  moon_seat = extrude(moon_plan, thick)
+
+  // Knuckles sit above and below each lug on the frame.
+  sketch knuckle_plan on xy(23.6) {
+    knuckle = circle(r: thick / 2, center: [axis_x, axis_y]) + rect(6.5, thick, center: [axis_x - 3.25, axis_y])
+  }
+  knuckle_a = extrude(knuckle_plan, 10)
+  knuckles = repeat(knuckle_a, at: [[0, 0, 0], [0, 0, 20.8], [0, 0, 148.4], [0, 0, 169.2]])
+
+  // The pin runs right through and stands on the sill.
+  sketch pin_plan on xy(226) { pin = circle(d: pin_d, center: [axis_x, axis_y]) }
+  pin_hole = cut(pin_plan, depth: 226)
+
+  // Shallow seat that lines up the pull while its glue sets.
+  sketch seat_plan on xz(back_y + thick) { seat = circle(r: 26.2, center: [0.5, 113]) & rect(60, 80, center: [30, 113]) }
+  pull_recess = cut(seat_plan, depth: 1.2)
+
+  // The last millimetre of the border is black, a separate body in the same print.
+  sketch face_plan on xz(back_y + thick) { all = rect(400, 400, center: [0, 113]) }
+  face_step = cut(face_plan, depth: 1)
+
+  frame print_bed = place(border.start, at: [0, 0])
+  frame hinge = place(origin: [axis_x, axis_y, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pull_seat = place(origin: [0.5, -(back_y + thick - 1.2), 113], z: [0, -1, 0], x: [1, 0, 0])
+}

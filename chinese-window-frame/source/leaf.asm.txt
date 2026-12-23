@@ -1,0 +1,8 @@
+partdown 2
+assembly "Shutter" {
+  use body = part("shutter.part")
+  use face = part("shutter_face.part")
+  use pull = part("pull.part")
+  joint printed_together = fixed(body.hinge, face.hinge, same_way: true)
+  joint glue = fixed(body.pull_seat, pull.back_face, same_way: true)
+}

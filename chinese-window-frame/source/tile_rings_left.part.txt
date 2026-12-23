@@ -1,0 +1,12 @@
+partdown 2
+part "Red tile rings, left" {
+  material "PLA"
+  color "#b8322a"
+  made by print(walls: 2, infill: 10, multicolor: true, piece: "eave_left")
+  or made by print(process: "SLS"), material "PA12"
+
+  // Rings inlaid in the first three layers, so the filament changes only there.
+  sketch ring_plan on xz(54) { rings = repeat(circle(d: 6.2) - circle(d: 3.6), at: [[-6.5, 255.00], [-19.5, 255.00], [-32.5, 255.00], [-45.5, 255.00], [-58.5, 255.00], [-71.5, 255.18], [-84.5, 255.81], [-97.5, 256.89], [-110.5, 258.43], [-123.5, 260.42], [-136.5, 262.86], [-149.5, 265.76], [-162.5, 269.12], [-174, 272.46]]) }
+  rings = extrude(ring_plan, 0.6, down: true)
+  frame at_wall = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

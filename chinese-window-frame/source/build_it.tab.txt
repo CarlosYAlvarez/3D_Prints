@@ -1,0 +1,364 @@
+{
+ "title": "Build it",
+ "about": "Print, glue and hang the window",
+ "show": "build",
+ "format": "3.0",
+ "buy": [
+  {
+   "name": "Red PLA, 1.75 mm",
+   "note": "The parts use about {frame_left.grams + frame_right.grams + shutter_left.body.grams + shutter_right.body.grams + rings_left.grams + rings_right.grams as mass}, plus some waste at color changes.",
+   "count": 1
+  },
+  {
+   "name": "Black PLA, 1.75 mm",
+   "note": "The parts use about {eave_left.grams + eave_right.grams + shutter_left.face.grams + shutter_right.face.grams + shutter_left.pull.grams + shutter_right.pull.grams + line_left.grams + line_right.grams + 4 * wedges.grams + key_left.grams + key_right.grams as mass}, plus some waste. The hinge pins are cut from it too.",
+   "count": 1
+  },
+  {
+   "name": "Super glue gel",
+   "note": "Gel gives you time to line things up.",
+   "count": 1
+  },
+  {
+   "name": "#8 × 1¼ in pan head screw, with matching wall anchor",
+   "note": "The loaded window weighs about 1.2 kg. Choose anchors rated for at least 5 kg each in your kind of wall, made for this screw size and length.\nHead 7.5 to 9 mm wide and no thicker than 4 mm. No longer than 1¼ in.",
+   "count": 2
+  }
+ ],
+ "tools": [
+  "Flush cutters",
+  "Drill and bit for the anchors",
+  "Screwdriver",
+  "Level",
+  "Tape measure",
+  "220 grit sandpaper",
+  "Cable and pipe detector",
+  "Pencil"
+ ],
+ "before": [
+  {
+   "title": "Measure your canvas first",
+   "note": "Measure width, height and depth, folds included.\nThe pocket is 308 × 206 mm and 20.5 mm deep.\nIf yours is bigger, change the design before you print."
+  },
+  {
+   "title": "Choose a cool spot on the wall",
+   "note": "PLA goes soft at about 55 °C.\nKeep the window away from fireplaces, heaters, stoves, candles and strong sun.\nLeave about 16 cm clear on each side for the open shutters."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "frame_left.part",
+    "frame_line_left.part",
+    "frame_right.part",
+    "frame_line_right.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the two frame halves",
+     "note": "Load red and black in the AMS.\nBack face down, one half per plate.\nCheck the slicer has the inlaid line set to black.",
+     "by": "print"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "eave_left.part",
+    "tile_rings_left.part",
+    "eave_right.part",
+    "tile_rings_right.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the two eave halves",
+     "note": "Front edge down, with a brim: it stands on a narrow strip.\nIt is shaped to need no supports.\nRed is only in the first layers.",
+     "by": "print"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "shutter.part",
+    "shutter_face.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the two shutters",
+     "note": "Back down. They are mirror images, so print one of each.\nThe filament changes to black for the raised border.\nRun a loose bit of filament through each hinge hole to clear it.",
+     "by": "print"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "pull.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the two pulls",
+     "note": "Flat side down, in black.",
+     "by": "print"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "wedge.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the four wedges",
+     "note": "Wide face down, in black.",
+     "by": "print"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "eave_key.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the two roof keys",
+     "note": "Lying flat, in black.\nPrint these with the first frame half and try one in its slot. It should push in by hand and jam.",
+     "by": "print"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Join the frame halves",
+   "note": "The black line is already printed in.\nTry the joint dry and sand the tongues if it is tight.\nLay the right half on its back on a flat table.\nGlue the tongues, then lower the left half onto them.\nPress until it sets.",
+   "moves": [
+    {
+     "add": "line_right",
+     "on": "frame_right",
+     "from": "-y",
+     "up": "-y"
+    },
+    {
+     "add": "line_left",
+     "on": "frame_left",
+     "from": "-y"
+    },
+    {
+     "add": "frame_left",
+     "on": "frame_right",
+     "from": "-y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Join the eave halves",
+   "note": "Do it the same way: right half on its back, glue on the tongue.\nKeep glue out of the slot along the back.",
+   "moves": [
+    {
+     "add": "rings_right",
+     "on": "eave_right",
+     "from": "-y"
+    },
+    {
+     "add": "rings_left",
+     "on": "eave_left",
+     "from": "-y"
+    },
+    {
+     "add": "eave_left",
+     "on": "eave_right",
+     "from": "-y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue on the pulls",
+   "note": "Set each one in its shallow seat, straight edge toward the middle.\nLet the glue set fully.",
+   "moves": [
+    {
+     "add": "shutter_right.face",
+     "on": "shutter_right.body",
+     "from": [
+      0.9063,
+      0.4226,
+      0
+     ]
+    },
+    {
+     "add": "shutter_left.face",
+     "on": "shutter_left.body",
+     "from": [
+      -0.9063,
+      0.4226,
+      0
+     ]
+    },
+    {
+     "add": "shutter_right.pull",
+     "on": "shutter_right.body",
+     "from": [
+      0.9063,
+      0.4226,
+      0
+     ],
+     "glue": true
+    },
+    {
+     "add": "shutter_left.pull",
+     "on": "shutter_left.body",
+     "from": [
+      -0.9063,
+      0.4226,
+      0
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Hang the shutters on the frame",
+   "note": "Stand the frame on its sill.\nFit each shutter's knuckles above and below the frame's lugs.",
+   "moves": [
+    {
+     "add": "shutter_right",
+     "on": "frame_right",
+     "from": "-y",
+     "up": "+z"
+    },
+    {
+     "add": "shutter_left",
+     "on": "frame_left",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Drop in the hinge pins",
+   "note": "Cut two pieces of black filament, {pin.length as length} long.\nRoll them straight under a warm hand.\nPush them down from the top, with no glue.\nThe top must end below the frame's top edge.",
+   "moves": [
+    {
+     "add": "pins",
+     "on": "frame_right",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Wedge the canvas in",
+   "note": "Lower it in from the back, picture facing the shutters.\nIt rests on the bottom of the pocket.\nPush a wedge outward into each of the four slots, narrow end first.\nPress until each one jams. A pen tip in its hole pulls it out again.",
+   "moves": [
+    {
+     "add": "canvas",
+     "on": "frame_right",
+     "from": "+y"
+    },
+    {
+     "add": "wedges[0]",
+     "on": "frame_left",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "add": "wedges[1]",
+     "on": "frame_right",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "add": "wedges[2]",
+     "on": "frame_left",
+     "from": "+y",
+     "slide": [
+      12,
+      0,
+      0
+     ]
+    },
+    {
+     "add": "wedges[3]",
+     "on": "frame_right",
+     "from": "+y",
+     "slide": [
+      -12,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Mark the two screw holes",
+   "note": "First check the wall for cables and pipes with a detector.\nStay away from the lines straight above, below and beside switches and outlets.\nHold the frame level and mark the wall through its two holes, 220 mm apart.",
+   "show": [
+    "frame_left",
+    "frame_right"
+   ]
+  },
+  {
+   "title": "Fit the wall anchors",
+   "note": "Take the frame down.\nDrill only as deep as the anchor needs, then push the anchors in."
+  },
+  {
+   "title": "Screw the frame to the wall",
+   "note": "Have someone hold the frame, or rest it on a box.\nDrive both screws through the holes by hand until the heads touch the plastic. Stop there: overtightening can crack it.\nPush each corner up and pull it forward. Nothing should move.\nOpen both shutters to check they swing freely.",
+   "show": [
+    "frame_left",
+    "frame_right"
+   ]
+  },
+  {
+   "title": "Lower the eave on",
+   "note": "Hold it above the frame and slide its slot down over the tabs.\nIt covers the screws and the hinge pins. No glue.",
+   "moves": [
+    {
+     "add": "eave_right",
+     "on": "frame_right",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Lock the eave with the keys",
+   "note": "Push one key into the slot on each side, grip toward you, until it jams.\nLift the eave gently to check it is locked.\nNever carry the window by the eave.\nTo change the canvas: pull both keys, lift the eave off, then undo the screws while you hold the frame.",
+   "moves": [
+    {
+     "add": "key_right",
+     "on": "eave_right",
+     "from": "+x"
+    },
+    {
+     "add": "key_left",
+     "on": "eave_left",
+     "from": "-x"
+    }
+   ]
+  }
+ ]
+}

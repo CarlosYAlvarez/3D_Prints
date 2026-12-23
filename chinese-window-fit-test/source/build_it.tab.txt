@@ -1,0 +1,173 @@
+{
+ "title": "Build it",
+ "about": "Print the test pieces and judge each fit",
+ "show": "build",
+ "format": "3.134",
+ "buy": [
+  {
+   "name": "{material} filament, 1.75 mm, one color",
+   "parts": [
+    "ring_left.part",
+    "ring_right.part",
+    "corner.part",
+    "shutter_corner.part",
+    "tab.part",
+    "roof_end.part",
+    "eave_key.part",
+    "wedge.part"
+   ],
+   "note": "About {grams as mass}, plus a short offcut for the hinge pin. Use the same kind as for the full window.",
+   "inputs": [
+    "material = PLA"
+   ]
+  },
+  {
+   "name": "#8 pan head screw, 1¼ in long",
+   "note": "One of the screws for the full window.",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "Flush cutters",
+  "Ruler",
+  "Your canvas"
+ ],
+ "before": [
+  {
+   "title": "Set the slicer as for the window",
+   "note": "0.2 mm layers, the same nozzle and the same kind of filament.\nA faster draft setting could change how tight the fits are.\nNo supports."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "ring_left.part",
+    "ring_right.part",
+    "corner.part",
+    "shutter_corner.part",
+    "tab.part",
+    "roof_end.part",
+    "eave_key.part",
+    "wedge.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print all the test pieces",
+     "note": "One color, no supports, on three plates.\nPrint the small pieces first if you want the quickest answers.\nUse a brim if a thin outline lifts at its corners.\nClear any strings from the slots and holes.",
+     "by": "print"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Push the outline halves together, dry",
+   "note": "Do not use glue.\nGood: they push together by hand and stay flat.\nToo tight: they need sanding or force. Too loose: they fall apart when lifted.",
+   "moves": [
+    {
+     "add": "ring_left",
+     "on": "ring_right",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Slide your canvas into the outline",
+   "note": "Push gently, folded corners too.\nGood: it goes in with a small gap all round.\nBad: it sticks or bends the outline. The window's pocket then needs to be bigger.",
+   "moves": [
+    {
+     "add": "canvas",
+     "on": "ring_right",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Push in the two wedges",
+   "note": "Narrow end first, outward into the slots behind the canvas.\nGood: each jams by hand and comes out again with a pen tip.",
+   "moves": [
+    {
+     "add": "wedges[0]",
+     "on": "ring_right",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "add": "wedges[1]",
+     "on": "ring_right",
+     "from": "+y",
+     "slide": [
+      -12,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Check the canvas depth in the corner",
+   "note": "Take the canvas out of the outline and push its corner into the corner piece from behind.\nGood: it reaches the front lip, and its back sits at least 4 mm below the piece's back edge. The wedges need that room.",
+   "moves": [
+    {
+     "add": "corner",
+     "on": "ring_right",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Pin the shutter corner on",
+   "note": "Fit its two knuckles above and below the lug.\nPush {pin.length as length} of straightened filament down through all three.\nGood: it swings freely and does not wobble much.",
+   "moves": [
+    {
+     "add": "shutter_corner",
+     "on": "corner",
+     "from": "-y"
+    },
+    {
+     "add": "pin",
+     "on": "corner",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Try a wall screw in the tab",
+   "note": "Put the screw through the round hole from the recessed side.\nGood: it passes freely, and its head sits in the recess.",
+   "moves": [
+    {
+     "add": "tab",
+     "on": "ring_left",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "Drop the roof end on and lock it",
+   "note": "Slide it down over the tab, then push the key in from the side.\nGood: the key jams by hand, the roof end no longer lifts off, and the key pulls out again.",
+   "moves": [
+    {
+     "add": "roof_end",
+     "on": "tab",
+     "from": "+z"
+    },
+    {
+     "add": "key",
+     "on": "roof_end",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "Decide what to change",
+   "note": "If every fit is good, print the full window with the same settings.\nIf one is not, note which, and whether it was tight or loose. Change that size in the window before you print it.\nThese pieces check fit, not strength. Do not hang anything on them."
+  }
+ ]
+}

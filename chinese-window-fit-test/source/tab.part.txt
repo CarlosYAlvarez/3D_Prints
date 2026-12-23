@@ -1,0 +1,16 @@
+partdown 2
+part "Frame tab" {
+  material "PLA"
+  color "#b8322a"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // The real right frame half. It follows that file, so the fits carry over.
+  whole = import("frame_right.part")
+  // End of the top tab: one screw hole and the slot for the roof key.
+  sketch keep_plan on xz { keep_area = rect(80, 20, center: [138, 236]) }
+  tab_only = cut(keep_plan, outside: true)
+
+  frame at_wall = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [130, 4, 234], z: [0, 1, 0])
+}

@@ -1,0 +1,47 @@
+partdown 2
+assembly "Chinese lattice window frame" {
+  use frame_left = part("frame_left.part")
+  use frame_right = part("frame_right.part")
+  use eave_left = part("eave_left.part")
+  use eave_right = part("eave_right.part")
+  use canvas = part("canvas.part")
+  use shutter_right = assembly("leaf.asm")
+  use shutter_left = assembly("leaf.asm", mirror: yz)
+  use line_left = part("frame_line_left.part")
+  use line_right = part("frame_line_right.part")
+  use rings_left = part("tile_rings_left.part")
+  use rings_right = part("tile_rings_right.part")
+  use pins = part("pin.part", copies: 2)
+  use wedges = part("wedge.part", copies: 4)
+  use key_right = part("eave_key.part")
+  use key_left = part("eave_key.part")
+
+  // Glued seams.
+  joint middle = fixed(frame_left.at_wall, frame_right.at_wall, same_way: true)
+  joint roof_middle = fixed(eave_left.at_wall, eave_right.at_wall, same_way: true)
+  // The eave lifts straight up to reach the screws.
+  joint lift_eave = prismatic(frame_left.at_wall, eave_left.at_wall, same_way: true, limit: 0..40, at: 0)
+  // A key each side locks the eave to the frame. Pull both out before lifting it.
+  joint pull_right = prismatic(eave_right.key_seat, key_right.seat, same_way: true, limit: 0..32, at: 0)
+  joint pull_left = prismatic(eave_left.key_seat, key_left.seat, same_way: true, limit: 0..32, at: 0)
+  joint canvas_rests = fixed(frame_left.canvas_seat, canvas.foot, same_way: true)
+
+  joint open_right = revolute(frame_right.hinge, shutter_right.body.hinge, same_way: true, limit: 0..175 deg, at: 115 deg)
+  joint open_left = revolute(frame_left.hinge, shutter_left.body.hinge, same_way: true, limit: -175..0 deg, at: -115 deg)
+
+  // Second-color inlays, printed together with the piece that holds them.
+  joint inlay_a = fixed(frame_left.at_wall, line_left.at_wall, same_way: true)
+  joint inlay_b = fixed(frame_right.at_wall, line_right.at_wall, same_way: true)
+  joint inlay_c = fixed(eave_left.at_wall, rings_left.at_wall, same_way: true)
+  joint inlay_d = fixed(eave_right.at_wall, rings_right.at_wall, same_way: true)
+  // Wedges push in from behind once the canvas is in.
+  joint wedge_a = fixed(frame_left.low_key, wedges[0].seat, same_way: true)
+  joint wedge_b = fixed(frame_right.low_key, wedges[1].seat, same_way: true)
+  joint wedge_c = fixed(frame_left.side_key, wedges[2].seat, same_way: true)
+  joint wedge_d = fixed(frame_right.side_key, wedges[3].seat, same_way: true)
+  joint pin_a = fixed(frame_right.hinge, pins[0].foot, same_way: true)
+  joint pin_b = fixed(frame_left.hinge, pins[1].foot, same_way: true)
+
+  pose closed = [open_right: 0 deg, open_left: 0 deg]
+  pose wide_open = [open_right: 170 deg, open_left: -170 deg]
+}

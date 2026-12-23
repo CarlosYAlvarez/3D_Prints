@@ -1,0 +1,21 @@
+partdown 2
+part "Roof key" {
+  material "PLA"
+  color "#b8322a"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  param thick: length = 3.9 in 3.6..4.1 "Thickness"
+  // Tapered blade that slides in from the side, through the eave and into the frame's tab, until it jams.
+  // why: 5 mm of room behind the grip lets it jam on a tight or a loose print.
+  // It prints lying flat, so its layers run along it.
+  sketch key_plan on xy(-thick / 2) {
+    blade = polygon([[-29, -1], [6, -3.905], [6, 2], [-29, 2]])
+    grip = rect(5, 24, center: [7.5, -10], corner: 1.8)
+    outline = blade + grip
+  }
+  key = extrude(key_plan, thick)
+  soft_grip = chamfer(edges(key.start), 0.4)
+  frame seat = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame print_bed = place(origin: [0, -8, -thick / 2], z: [0, 0, 1])
+}

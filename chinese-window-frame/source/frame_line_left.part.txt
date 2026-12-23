@@ -1,0 +1,15 @@
+partdown 2
+part "Black line, left" {
+  material "PLA"
+  color "#484848"
+  made by print(walls: 3, infill: 15, multicolor: true, piece: "frame_left")
+  or made by print(process: "SLS"), material "PA12"
+
+  // Step-cornered line around the opening.
+  sketch line_plan on xz(29) {
+    outer = polygon([[-147, 8.5], [147, 8.5], [147, 14.5], [153, 14.5], [153, 211.5], [147, 211.5], [147, 217.5], [-147, 217.5], [-147, 211.5], [-153, 211.5], [-153, 14.5], [-147, 14.5]])
+    outline = (outer - offset(outer, -1.4)) & rect(200, 300, center: [-100, 113])
+  }
+  line = extrude(line_plan, 0.8, down: true)
+  frame at_wall = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

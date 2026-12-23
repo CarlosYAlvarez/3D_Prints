@@ -1,0 +1,39 @@
+# Chinese lattice window photo frame
+
+A wall-hung red and black window that holds a landscape 12 × 8 × 0.75 in canvas print. Two shutters with a cracked-ice lattice open to show the picture, under a tiled roof that lifts off.
+
+Print the [quick fit test](../chinese-window-fit-test/) before the full window.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | Interactive 3D viewer: open the shutters, take the window apart, download the print files, read the assembly steps. It does not change dimensions. |
+| `models/window_plate1_frame_left.3mf` | Frame, left half |
+| `models/window_plate2_frame_right.3mf` | Frame, right half |
+| `models/window_plate3_shutter.3mf`, `models/window_plate4_shutter.3mf` | The two shutters (mirror images) |
+| `models/window_plate5_roof_and_small_parts.3mf` | Roof halves, pulls, roof keys and canvas wedges |
+| `source/` | The CAD source (Partdown text files), for changing the design |
+
+Open `index.html` in a browser (or through GitHub Pages). It needs no build step; three.js loads from a CDN.
+
+## Main sizes (mm)
+
+| Size | Value |
+|---|---|
+| Canvas pocket | 308 × 206 × 20.5 deep |
+| Visible opening | 295 × 193 |
+| Clear wall needed each side for open shutters | about 160 |
+| Loaded weight | about 1.2 kg |
+
+## Printing
+
+- Bambu Lab P1S with an AMS, red and black PLA, 0.4 mm nozzle, 0.2 mm layers. No supports; add a brim to the roof halves.
+- About 411 g of red and 235 g of black, plus waste from color changes.
+- Measure your canvas first, folded corners included.
+
+## Hanging
+
+- Two #8 × 1¼ in pan head screws in matching wall anchors. Check for cables and pipes before drilling.
+- Keep it away from heat and strong sun: PLA softens at about 55 °C.
+- The glue, anchors, hinge pins and fits are untested, and a hard shove on an open shutter could break a hinge. Have someone qualified check the design before you hang it.

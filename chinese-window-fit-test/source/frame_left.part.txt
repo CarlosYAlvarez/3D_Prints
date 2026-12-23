@@ -1,0 +1,84 @@
+partdown 2
+part "Frame, left half" {
+  material "PLA"
+  color "#b8322a"
+  made by print(walls: 3, infill: 15, multicolor: true, piece: "frame_left")
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: sized for a 304.8 x 203.2 x 19.05 mm canvas, with about 1.5 mm to spare all round for its folds.
+  // Half of the window frame. The canvas goes in from behind.
+  sketch body_plan on xz(-4) { outline = rect(166, 226, center: [-83, 113]) }
+  body = extrude(body_plan, 33)
+  sketch pocket_plan on xz(20.5) { pocket = rect(308, 206, center: [0, 113]) }
+  pocket = cut(pocket_plan, depth: 40)
+
+  // why: the front lip slopes at 45 degrees behind, so it prints without support.
+  sketch lip_back on xz(20.4) { outline = rect(308, 206, center: [0, 113]) }
+  sketch lip_front on xz(26.9) { outline = rect(295, 193, center: [0, 113]) }
+  lip_slope = cut(loft: [lip_back, lip_front])
+  sketch view_plan on xz(29) { view = rect(295, 193, center: [0, 113]) }
+  view = cut(view_plan, depth: 4)
+
+  // Step-cornered line around the opening.
+  sketch line_plan on xz(29) {
+    outer = polygon([[-147, 8.5], [147, 8.5], [147, 14.5], [153, 14.5], [153, 211.5], [147, 211.5], [147, 217.5], [-147, 217.5], [-147, 211.5], [-153, 211.5], [-153, 14.5], [-147, 14.5]])
+    outline = outer - offset(outer, -1.4)
+  }
+  line = cut(line_plan, depth: 0.8)
+
+  // Sill, deep enough to carry the hinge pin.
+  sketch sill_plan on xz(-4) { outline = polygon([[0, -8], [-166, -8], [-172, -3], [-172, 0], [0, 0]]) }
+  sill = extrude(sill_plan, 58)
+  sill_edges = chamfer(edges(sill.end, sill.sides), 1.2)
+
+  // Hinge lugs. The pin through them is a length of 1.75 mm filament.
+  param pin_d: length = 2.2 in 2..2.6 "Hinge hole"
+  let axis_x = -162.5
+  let axis_y = -32.9
+  sketch lug_plan on xy(34) { lug = circle(r: 3.2, center: [axis_x, axis_y]) + rect(6.4, 5.9, center: [axis_x, axis_y + 2.95]) }
+  lug = extrude(lug_plan, 10)
+  lugs = repeat(lug, count: 2, by: [0, 0, 148.4])
+  sketch pin_plan on xy(226) { pin = circle(d: pin_d, center: [axis_x, axis_y]) }
+  pin_holes = cut(pin_plan, depth: 225.5)
+
+  // Tab for the eave, wider at its front so the eave can only lift off upward.
+  sketch tab_plan on xy(224) { tab = polygon([[0, 4], [-146, 4], [-154, -4], [0, -4]]) }
+  tab = extrude(tab_plan, 18)
+
+  // Closed hole for a wall screw, driven from the front before the eave goes on. The two are 220 mm apart.
+  // why: a closed hole is meant to keep the frame from lifting off its screws. The left one is a short slot, to forgive a drill that wandered.
+  param screw_d: length = 4.8 in 4.4..5.2 "Screw hole"
+  let slack = 1.5
+  sketch screw_plan on xz(4) { hole = slot(from: [-110 - slack - 0.01, 233], to: [-110 + slack + 0.01, 233], width: screw_d) }
+  screw_hole = cut(screw_plan, depth: 9)
+  // The screw head sits in a recess, against 4 mm of plastic.
+  sketch head_plan on xz(4) { head = slot(from: [-110 - slack - 0.01, 233], to: [-110 + slack + 0.01, 233], width: 9.8) }
+  head_recess = cut(head_plan, depth: 4)
+
+  // Tapered slot for the key that locks the eave down.
+  sketch key_plan on xy(236.15) { slot = polygon([[-130, -0.469], [-160, -2.959], [-160, 2.05], [-130, 2.05]]) }
+  key_slot = cut(key_plan, depth: 4.3)
+
+  // Tapered dovetail slots for the wedges that hold the canvas in from behind.
+  sketch low_mouth on xy(10.02) { outline = polygon([[-90 - 9, 0], [-90 + 9, 0], [-90 + 6, 4], [-90 - 6, 4]]) }
+  sketch low_end on xy(-0.5) { outline = polygon([[-90 - 8.48, 0], [-90 + 8.48, 0], [-90 + 5.48, 4], [-90 - 5.48, 4]]) }
+  low_slot = cut(loft: [low_mouth, low_end])
+  sketch side_mouth on yz(-153.98) { outline = polygon([[0, 104], [0, 122], [4, 119], [4, 107]]) }
+  sketch side_end on yz(-164.5) { outline = polygon([[0, 104.52], [0, 121.48], [4, 118.48], [4, 107.52]]) }
+  side_slot = cut(loft: [side_mouth, side_end])
+  frame low_key = place(origin: [-90, 0.3, 10], z: [0, 1, 0], x: [-1, 0, 0])
+  frame side_key = place(origin: [-154, 0.3, 113], z: [0, 1, 0], x: [0, 0, 1])
+
+  param fit_gap: length = 0.15 in 0.05..0.3 "Tongue clearance"
+  // Sockets for the right half's tongues, open at the back.
+  sketch dove_plan on xz(28.3) {
+    low = offset(polygon([[1, -2.5], [0, -2.5], [-10, -4.5], [-10, 6.5], [0, 4.5], [1, 4.5]]), fit_gap)
+    high = offset(polygon([[1, 219], [0, 219], [-10, 218], [-10, 224], [0, 223], [1, 223]]), fit_gap)
+  }
+  sockets = cut(dove_plan, depth: 40)
+
+  frame hinge = place(origin: [axis_x, axis_y, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  frame canvas_seat = place(origin: [0, -1, 10.1], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-100, 4, 5], z: [0, 1, 0])
+  frame at_wall = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

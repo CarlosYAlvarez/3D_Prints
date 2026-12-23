@@ -1,0 +1,30 @@
+partdown 2
+part "Outline, right half" {
+  material "PLA"
+  color "#b8322a"
+  made by print(walls: 3, infill: 10)
+  or made by print(process: "SLS"), material "PA12"
+
+  // The real frame half. It follows that file, so the fits carry over.
+  whole = import("frame_right.part")
+  param slice: length = 5 in 5..12 "Slice thickness"
+  // Only the back of the frame is kept: it has the full pocket outline, the seam joint and the wedge slots.
+  sketch keep_plan on xz { keep_area = rect(400, 234, center: [0, 109]) }
+  outline_only = cut(keep_plan, outside: true)
+  back_slice = cut(above: xz(slice - 4))
+  // Strips cut away between the features, to print faster.
+  sketch light_plan on xz {
+    side_low = rect(14, 72, center: [1 * 167, 56])
+    side_high = rect(14, 72, center: [1 * 167, 170])
+    low_a = rect(50, 12, center: [1 * 48, -4])
+    low_b = rect(46, 12, center: [1 * 128, -4])
+    high_a = rect(140, 6, center: [1 * 90, 225])
+  }
+  light = cut(light_plan)
+
+  frame low_key = place(origin: [1 * 90, 0.3, 10], z: [0, 1, 0], x: [-1, 0, 0])
+  frame side_key = place(origin: [1 * 154, 0.3, 113], z: [0, 1, 0], x: [0, 0, 0 - 1])
+  frame at_wall = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame canvas_way = place(origin: [0, -1, 10.1], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [1 * 90, 4, 110], z: [0, 1, 0])
+}

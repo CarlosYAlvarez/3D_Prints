@@ -1,0 +1,19 @@
+partdown 2
+part "Shutter face" {
+  material "PLA"
+  color "#484848"
+  made by print(walls: 4, infill: 25, multicolor: true, piece: "shutter")
+  or made by print(process: "SLS"), material "PA12"
+
+  // Black top millimetre of the border. The printer changes filament once for it.
+  sketch face_plan on xz(34.9) {
+    outer = rect(158.1, 223.5, center: [79.55, 113.25])
+    window = rect(142.1, 207.5, center: [79.55, 113.25])
+    ring = circle(r: 28.5, center: [0.5, 113]) & rect(40, 80, center: [20.5, 113])
+    seat = circle(r: 26.2, center: [0.5, 113]) & rect(60, 80, center: [30, 113])
+    outline = outer - window + ring - seat
+  }
+  face = extrude(face_plan, 1)
+  soft_rim = chamfer(edges(face.end, face.side(outer.left) + face.side(outer.right) + face.side(outer.top) + face.side(outer.bottom)), 0.5)
+  frame hinge = place(origin: [162.5, -32.9, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
