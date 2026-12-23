@@ -8,7 +8,7 @@ Print the [quick fit test](../chinese-window-fit-test/) before the full window.
 
 | File | What it is |
 |---|---|
-| `index.html` | Interactive 3D viewer: open the shutters, take the window apart, download the print files, read the assembly steps. It does not change dimensions. |
+| `index.html` | Interactive 3D viewer: choose the color of each part (brown, red, black, gold or dark green), open the shutters, take the window apart, see the filament per color, download the print files, read the assembly steps. It does not change dimensions. |
 | `models/window_plate1_frame_left.3mf` | Frame, left half |
 | `models/window_plate2_frame_right.3mf` | Frame, right half |
 | `models/window_plate3_shutter.3mf`, `models/window_plate4_shutter.3mf` | The two shutters (mirror images) |
@@ -30,6 +30,7 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 
 - Bambu Lab P1S with an AMS, red and black PLA, 0.4 mm nozzle, 0.2 mm layers. No supports; add a brim to the roof halves.
 - About 527 g of red and 235 g of black, plus waste from color changes.
+- The print files are set up as red and black. For other colors, assign your filaments to the parts in the slicer; the viewer shows how much of each you need.
 - Measure your canvas first, folded corners included.
 
 ## Hanging

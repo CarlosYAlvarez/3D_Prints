@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chinese window quick fit test</title>
+
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#181514);--ink:light-dark(#231c1a,#f3ece7);--soft:light-dark(#6b5d58,#b8a9a2);--line:light-dark(#ddd3cc,#3d3431);--stage:light-dark(#ece6df,#26201e);--red:light-dark(#a82b23,#e8776c)}
+:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#181514);--ink:light-dark(#231c1a,#f3ece7);--soft:light-dark(#6b5d58,#b8a9a2);--line:light-dark(#ddd3cc,#3d3431);--stage:light-dark(#ece6df,#6a605a);--red:light-dark(#a82b23,#e8776c)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:100vh}
@@ -22,6 +23,9 @@ button,.dl{font:inherit;color:inherit;background:none;border:1px solid var(--lin
 .dl{display:block;margin-bottom:8px}.dl b{color:var(--red)}
 label.chk{display:flex;gap:8px;align-items:center;min-height:44px}label.chk input{width:20px;height:20px;accent-color:var(--red)}
 ol,ul{margin:0;padding-left:22px}li{margin-bottom:12px}li b{display:block}li span{white-space:pre-line}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.crow small{display:block;color:var(--soft)}
+.sw{display:flex;gap:4px}.sw button{width:40px;height:44px;min-height:0;padding:0;border:0;display:grid;place-items:center;background:none}.sw i{width:30px;height:30px;border-radius:50%;border:1px solid light-dark(#0004,#fff6)}.sw button[aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+#presets{margin-bottom:12px}#fil{margin-top:12px}
 .warn{border:1px solid var(--red);border-radius:8px;padding:12px 14px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media(max-width:860px){main{display:block}#stage{height:48vh;min-height:300px;z-index:2}#panel{padding:18px 16px 40px}}
@@ -75,9 +79,35 @@ let bodies=[],render=()=>{},home=()=>{};
 if(!window.THREE||!THREE.OrbitControls){msg.textContent='The 3D preview needs an internet connection. The print files and steps still work.'}
 else try{start()}catch(e){msg.textContent='The 3D preview could not start: '+e.message}
 D.controls.forEach(c=>c.init());home();
+if(D.colors)paint();
 $('pic').onchange=e=>{bodies.filter(b=>b.d.picture).forEach(b=>b.g.visible=e.target.checked);render()};
 $('reset').onclick=()=>{D.controls.forEach(c=>c.reset());home()};
 
+// Color picker: one choice per part of the window, remembered in this browser.
+function paint(){
+  const P=D.colors.palette,Gs=D.colors.groups,KEY='chinese-window-colors',pick={};
+  Gs.forEach(g=>pick[g.id]=g.color);
+  try{const s=JSON.parse(localStorage.getItem(KEY));for(const g of Gs)if(s&&P[s[g.id]])pick[g.id]=s[g.id]}catch(e){}
+  const row=(name,note,on)=>{
+    const d=document.createElement('div'),t=document.createElement('div'),w=document.createElement('div');
+    d.className='crow';w.className='sw';t.append(name);if(note){const n=document.createElement('small');n.textContent=note;t.append(n)}
+    const bs=Object.entries(P).map(([k,c])=>{const b=document.createElement('button'),i=document.createElement('i');b.type='button';b.title=c.name;b.setAttribute('aria-label',name+': '+c.name);i.style.background=c.swatch||c.hex;b.append(i);b.onclick=()=>on(k);w.append(b);return[k,b]});
+    d.append(t,w);$('colors').append(d);return bs;
+  };
+  const all=row('Everything','',k=>{Gs.forEach(g=>pick[g.id]=k);show()});
+  const rows=Gs.map(g=>[g,row(g.name,g.note,k=>{pick[g.id]=k;show()})]);
+  for(const p of D.colors.presets){const b=document.createElement('button');b.type='button';b.textContent=p.name;b.onclick=()=>{Gs.forEach(g=>pick[g.id]=p.accent.includes(g.id)?p.second:p.main);show()};$('presets').append(b)}
+  function show(){
+    for(const [g,bs] of rows)for(const [k,b] of bs)b.setAttribute('aria-pressed',pick[g.id]===k);
+    for(const [k,b] of all)b.setAttribute('aria-pressed',Gs.every(g=>pick[g.id]===k));
+    for(const b of bodies)if(b.d.group){const c=P[pick[b.d.group]];b.m.color.set(c.hex).convertSRGBToLinear();b.m.metalness=c.metal||0;b.m.roughness=c.metal?.38:.65;b.l.color.set(c.edge||'#000');b.l.opacity=c.edge?.22:.28}
+    const w={};for(const g of Gs)w[pick[g.id]]=(w[pick[g.id]]||0)+g.grams;
+    $('fil').textContent='Filament: '+Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,n])=>P[k].name.toLowerCase()+(n<5?' under 5 g':' about '+Math.round(n)+' g')).join(', ')+', plus waste at color changes.'+(Object.keys(w).length>4?' That is more colors than one 4-slot AMS holds.':'');
+    try{localStorage.setItem(KEY,JSON.stringify(pick))}catch(e){}
+    render();
+  }
+  show();
+}
 // Each move is a slide or a turn driven by part of one slider's range.
 function place(){
   if(!bodies.length)return;
@@ -110,10 +140,10 @@ function start(){
   for(const d of D.bodies){
     const g=new THREE.Group();g.matrixAutoUpdate=false;
     const G=d.box?new THREE.BoxGeometry(...d.box):geo[d.mesh];
-    const M=new THREE.Mesh(G,new THREE.MeshStandardMaterial({color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:.65,side:THREE.DoubleSide}));
+    const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:.65,side:THREE.DoubleSide}),lm=new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.28}),M=new THREE.Mesh(G,mat);
     M.matrixAutoUpdate=false;M.matrix.set(...d.at);
-    M.add(new THREE.LineSegments(new THREE.EdgesGeometry(G,28),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.28})));
-    g.add(M);S.add(g);bodies.push({d,g});
+    M.add(new THREE.LineSegments(new THREE.EdgesGeometry(G,28),lm));
+    g.add(M);S.add(g);bodies.push({d,g,m:mat,l:lm});
   }
   render=()=>R.render(S,C);
   home=()=>{const h=D.home,a=C.aspect,f=Math.max(h.h/2,h.w/2/a)/Math.tan(C.fov*Math.PI/360)*1.12;O.target.set(...h.at);C.position.set(...h.from).normalize().multiplyScalar(f+h.d/2).add(O.target);O.update();render()};
