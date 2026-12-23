@@ -5,12 +5,13 @@ part "Lattice shutter" {
   made by print(walls: 4, infill: 25, multicolor: true, piece: "shutter")
   or made by print(process: "SLS"), material "PA12"
 
-  param thick: length = 6 in 5..7 "Shutter thickness"
+  param thick: length = 7 in 6..7.5 "Shutter thickness"
   param bar_w: length = 3.2 in 2.4..4 "Lattice bar width"
   param pin_d: length = 2.2 in 2..2.6 "Hinge hole"
   let back_y = 29.9
-  let axis_x = 162.5
-  let axis_y = -(back_y + thick / 2)
+  param knuckle_r: length = 4 in 3.5..4 "Knuckle radius"
+  let axis_x = 163
+  let axis_y = -(back_y + knuckle_r)
 
   // Border that everything hangs on.
   sketch border_plan on xz(back_y) {
@@ -20,41 +21,105 @@ part "Lattice shutter" {
   }
   border = extrude(border_plan, thick)
 
-  // Ice-crack lattice: each bar ends on another bar, so none is loose. It sits 1 mm behind the border.
+  // Fretwork lattice of interlocking squares, the same left to right and top to bottom.
+  // Each bar joins another, so none is loose. It sits 1 mm behind the border.
+  let end = bar_w / 2
   sketch lattice_plan on xz(back_y) {
-    bar_0 = stroke([[6.07, 97.99], [153.03, 134.63]], width: bar_w)
-    bar_1 = stroke([[93.00, 7.13], [57.30, 111.79]], width: bar_w)
-    bar_2 = stroke([[102.90, 121.12], [56.80, 219.26]], width: bar_w)
-    bar_3 = stroke([[76.03, 53.77], [152.99, 77.29]], width: bar_w)
-    bar_4 = stroke([[6.19, 150.77], [76.54, 179.59]], width: bar_w)
-    bar_5 = stroke([[6.28, 34.47], [72.91, 69.10]], width: bar_w)
-    bar_6 = stroke([[83.06, 160.99], [152.89, 191.62]], width: bar_w)
-    bar_7 = stroke([[121.67, 66.69], [93.74, 120.85]], width: bar_w)
-    bar_8 = stroke([[61.07, 110.67], [41.22, 166.20]], width: bar_w)
-    bar_9 = stroke([[127.05, 7.24], [101.09, 62.47]], width: bar_w)
-    bar_10 = stroke([[122.89, 177.39], [94.16, 219.06]], width: bar_w)
-    bar_11 = stroke([[66.54, 7.50], [34.57, 50.28]], width: bar_w)
-    bar_12 = stroke([[54.67, 58.50], [25.34, 103.76]], width: bar_w)
-    bar_13 = stroke([[45.50, 165.79], [29.73, 219.40]], width: bar_w)
-    bar_14 = stroke([[131.32, 128.23], [105.71, 172.01]], width: bar_w)
-    bar_15 = stroke([[110.45, 86.27], [152.85, 107.01]], width: bar_w)
-    bar_16 = stroke([[66.35, 82.16], [107.91, 95.52]], width: bar_w)
-    bar_17 = stroke([[6.31, 116.48], [51.24, 141.12]], width: bar_w)
-    bar_18 = stroke([[51.53, 134.41], [89.35, 152.32]], width: bar_w)
-    bar_19 = stroke([[114.26, 32.11], [152.74, 55.35]], width: bar_w)
-    bar_20 = stroke([[75.02, 178.19], [106.26, 203.26]], width: bar_w)
-    bar_21 = stroke([[6.28, 59.96], [42.64, 78.90]], width: bar_w)
-    bar_22 = stroke([[52.09, 25.16], [79.76, 48.81]], width: bar_w)
-    bar_23 = stroke([[6.14, 182.29], [38.43, 193.37]], width: bar_w)
-    bar_24 = stroke([[118.92, 147.46], [152.66, 170.55]], width: bar_w)
-    bar_25 = stroke([[131.00, 95.21], [117.40, 126.76]], width: bar_w)
-    bar_26 = stroke([[86.00, 24.61], [112.47, 40.60]], width: bar_w)
-    bar_27 = stroke([[35.95, 7.12], [23.87, 44.72]], width: bar_w)
-    bar_28 = stroke([[133.54, 182.04], [121.56, 219.38]], width: bar_w)
-    bar_29 = stroke([[38.41, 186.36], [67.70, 198.39]], width: bar_w)
-    bar_30 = stroke([[101.67, 60.59], [84.40, 88.98]], width: bar_w)
+    bar_0 = stroke([[79.55, 196.25 - end], [79.55, 219.5 + end]], width: bar_w)
+    bar_1 = stroke([[79.55, 7 - end], [79.55, 30.25 + end]], width: bar_w)
+    bar_2 = stroke([[79.55, 148.75 - end], [79.55, 172.75 + end]], width: bar_w)
+    bar_3 = stroke([[79.55, 53.75 - end], [79.55, 77.75 + end]], width: bar_w)
+    bar_4 = stroke([[104.55, 157.25 - end], [104.55, 219.5 + end]], width: bar_w)
+    bar_5 = stroke([[104.55, 7 - end], [104.55, 69.25 + end]], width: bar_w)
+    bar_6 = stroke([[54.55, 157.25 - end], [54.55, 219.5 + end]], width: bar_w)
+    bar_7 = stroke([[54.55, 7 - end], [54.55, 69.25 + end]], width: bar_w)
+    bar_8 = stroke([[13.55 - end, 196.25], [145.55 + end, 196.25]], width: bar_w)
+    bar_9 = stroke([[13.55 - end, 30.25], [145.55 + end, 30.25]], width: bar_w)
+    bar_10 = stroke([[30.55 - end, 172.75], [128.55 + end, 172.75]], width: bar_w)
+    bar_11 = stroke([[30.55 - end, 53.75], [128.55 + end, 53.75]], width: bar_w)
+    bar_12 = stroke([[128.55, 172.75 - end], [128.55, 211.25 + end]], width: bar_w)
+    bar_13 = stroke([[128.55, 15.25 - end], [128.55, 53.75 + end]], width: bar_w)
+    bar_14 = stroke([[30.55, 172.75 - end], [30.55, 211.25 + end]], width: bar_w)
+    bar_15 = stroke([[30.55, 15.25 - end], [30.55, 53.75 + end]], width: bar_w)
+    bar_16 = stroke([[128.55 - end, 211.25], [145.55 + end, 211.25]], width: bar_w)
+    bar_17 = stroke([[128.55 - end, 15.25], [145.55 + end, 15.25]], width: bar_w)
+    bar_18 = stroke([[13.55 - end, 211.25], [30.55 + end, 211.25]], width: bar_w)
+    bar_19 = stroke([[13.55 - end, 15.25], [30.55 + end, 15.25]], width: bar_w)
+    bar_20 = stroke([[145.55, 196.25 - end], [145.55, 211.25 + end]], width: bar_w)
+    bar_21 = stroke([[145.55, 15.25 - end], [145.55, 30.25 + end]], width: bar_w)
+    bar_22 = stroke([[13.55, 196.25 - end], [13.55, 211.25 + end]], width: bar_w)
+    bar_23 = stroke([[13.55, 15.25 - end], [13.55, 30.25 + end]], width: bar_w)
+    bar_24 = stroke([[104.55 - end, 203.75], [137.05 + end, 203.75]], width: bar_w)
+    bar_25 = stroke([[104.55 - end, 22.75], [137.05 + end, 22.75]], width: bar_w)
+    bar_26 = stroke([[22.05 - end, 203.75], [54.55 + end, 203.75]], width: bar_w)
+    bar_27 = stroke([[22.05 - end, 22.75], [54.55 + end, 22.75]], width: bar_w)
+    bar_28 = stroke([[137.05, 129.25 - end], [137.05, 203.75 + end]], width: bar_w)
+    bar_29 = stroke([[137.05, 22.75 - end], [137.05, 97.25 + end]], width: bar_w)
+    bar_30 = stroke([[22.05, 129.25 - end], [22.05, 203.75 + end]], width: bar_w)
+    bar_31 = stroke([[22.05, 22.75 - end], [22.05, 97.25 + end]], width: bar_w)
+    bar_32 = stroke([[137.05 - end, 129.25], [153.1 + end, 129.25]], width: bar_w)
+    bar_33 = stroke([[137.05 - end, 97.25], [153.1 + end, 97.25]], width: bar_w)
+    bar_34 = stroke([[6 - end, 129.25], [22.05 + end, 129.25]], width: bar_w)
+    bar_35 = stroke([[6 - end, 97.25], [22.05 + end, 97.25]], width: bar_w)
+    bar_36 = stroke([[137.05 - end, 172.75], [153.1 + end, 172.75]], width: bar_w)
+    bar_37 = stroke([[137.05 - end, 53.75], [153.1 + end, 53.75]], width: bar_w)
+    bar_38 = stroke([[6 - end, 172.75], [22.05 + end, 172.75]], width: bar_w)
+    bar_39 = stroke([[6 - end, 53.75], [22.05 + end, 53.75]], width: bar_w)
+    bar_40 = stroke([[120.05, 179.75 - end], [120.05, 196.25 + end]], width: bar_w)
+    bar_41 = stroke([[120.05, 30.25 - end], [120.05, 46.75 + end]], width: bar_w)
+    bar_42 = stroke([[39.05, 179.75 - end], [39.05, 196.25 + end]], width: bar_w)
+    bar_43 = stroke([[39.05, 30.25 - end], [39.05, 46.75 + end]], width: bar_w)
+    bar_44 = stroke([[104.55 - end, 179.75], [120.05 + end, 179.75]], width: bar_w)
+    bar_45 = stroke([[104.55 - end, 46.75], [120.05 + end, 46.75]], width: bar_w)
+    bar_46 = stroke([[39.05 - end, 179.75], [54.55 + end, 179.75]], width: bar_w)
+    bar_47 = stroke([[39.05 - end, 46.75], [54.55 + end, 46.75]], width: bar_w)
+    bar_48 = stroke([[90.55, 131.25 - end], [90.55, 157.25 + end]], width: bar_w)
+    bar_49 = stroke([[90.55, 69.25 - end], [90.55, 95.25 + end]], width: bar_w)
+    bar_50 = stroke([[68.55, 131.25 - end], [68.55, 157.25 + end]], width: bar_w)
+    bar_51 = stroke([[68.55, 69.25 - end], [68.55, 95.25 + end]], width: bar_w)
+    bar_52 = stroke([[120.05, 131.25 - end], [120.05, 157.25 + end]], width: bar_w)
+    bar_53 = stroke([[120.05, 69.25 - end], [120.05, 95.25 + end]], width: bar_w)
+    bar_54 = stroke([[39.05, 131.25 - end], [39.05, 157.25 + end]], width: bar_w)
+    bar_55 = stroke([[39.05, 69.25 - end], [39.05, 95.25 + end]], width: bar_w)
+    bar_56 = stroke([[90.55 - end, 131.25], [120.05 + end, 131.25]], width: bar_w)
+    bar_57 = stroke([[90.55 - end, 95.25], [120.05 + end, 95.25]], width: bar_w)
+    bar_58 = stroke([[39.05 - end, 131.25], [68.55 + end, 131.25]], width: bar_w)
+    bar_59 = stroke([[39.05 - end, 95.25], [68.55 + end, 95.25]], width: bar_w)
+    bar_60 = stroke([[90.55 - end, 157.25], [120.05 + end, 157.25]], width: bar_w)
+    bar_61 = stroke([[90.55 - end, 69.25], [120.05 + end, 69.25]], width: bar_w)
+    bar_62 = stroke([[39.05 - end, 157.25], [68.55 + end, 157.25]], width: bar_w)
+    bar_63 = stroke([[39.05 - end, 69.25], [68.55 + end, 69.25]], width: bar_w)
+    bar_64 = stroke([[110.55, 77.75 - end], [110.55, 148.75 + end]], width: bar_w)
+    bar_65 = stroke([[48.55, 77.75 - end], [48.55, 148.75 + end]], width: bar_w)
+    bar_66 = stroke([[48.55 - end, 148.75], [110.55 + end, 148.75]], width: bar_w)
+    bar_67 = stroke([[48.55 - end, 77.75], [110.55 + end, 77.75]], width: bar_w)
+    bar_68 = stroke([[102.05, 84.75 - end], [102.05, 141.75 + end]], width: bar_w)
+    bar_69 = stroke([[57.05, 84.75 - end], [57.05, 141.75 + end]], width: bar_w)
+    bar_70 = stroke([[57.05 - end, 141.75], [102.05 + end, 141.75]], width: bar_w)
+    bar_71 = stroke([[57.05 - end, 84.75], [102.05 + end, 84.75]], width: bar_w)
+    bar_72 = stroke([[120.05 - end, 141.75], [137.05 + end, 141.75]], width: bar_w)
+    bar_73 = stroke([[120.05 - end, 84.75], [137.05 + end, 84.75]], width: bar_w)
+    bar_74 = stroke([[22.05 - end, 141.75], [39.05 + end, 141.75]], width: bar_w)
+    bar_75 = stroke([[22.05 - end, 84.75], [39.05 + end, 84.75]], width: bar_w)
+    bar_76 = stroke([[130.05, 121.75 - end], [130.05, 141.75 + end]], width: bar_w)
+    bar_77 = stroke([[130.05, 84.75 - end], [130.05, 104.75 + end]], width: bar_w)
+    bar_78 = stroke([[29.05, 121.75 - end], [29.05, 141.75 + end]], width: bar_w)
+    bar_79 = stroke([[29.05, 84.75 - end], [29.05, 104.75 + end]], width: bar_w)
+    bar_80 = stroke([[130.05 - end, 121.75], [153.1 + end, 121.75]], width: bar_w)
+    bar_81 = stroke([[130.05 - end, 104.75], [153.1 + end, 104.75]], width: bar_w)
+    bar_82 = stroke([[6 - end, 121.75], [29.05 + end, 121.75]], width: bar_w)
+    bar_83 = stroke([[6 - end, 104.75], [29.05 + end, 104.75]], width: bar_w)
+    bar_84 = stroke([[110.55 - end, 113.25], [153.1 + end, 113.25]], width: bar_w)
+    bar_85 = stroke([[6 - end, 113.25], [48.55 + end, 113.25]], width: bar_w)
   }
   lattice = extrude(lattice_plan, thick - 1)
+
+  // Fills the slivers between the half moon and the bars beside it, too narrow to print cleanly.
+  sketch sliver_plan on xz(back_y) {
+    upper = rect(6, 10, center: [26, 122.75])
+    lower = rect(6, 10, center: [26, 103.75])
+  }
+  sliver_fill = extrude(sliver_plan, thick - 1)
 
   // Solid half moon behind the pull.
   sketch moon_plan on xz(back_y) {
@@ -63,11 +128,14 @@ part "Lattice shutter" {
   moon_seat = extrude(moon_plan, thick)
 
   // Knuckles sit above and below each lug on the frame.
-  sketch knuckle_plan on xy(23.6) {
-    knuckle = circle(r: thick / 2, center: [axis_x, axis_y]) + rect(6.5, thick, center: [axis_x - 3.25, axis_y])
+  // why: they are thicker than the shutter, to leave about 2.9 mm of plastic around the pin.
+  sketch knuckle_plan on xy(20.6) {
+    barrel = circle(r: knuckle_r, center: [axis_x, axis_y])
+    foot = polygon([[axis_x - 7, -back_y], [axis_x + 0.414 * knuckle_r, -back_y], [axis_x + knuckle_r, axis_y + 0.414 * knuckle_r], [axis_x + knuckle_r, axis_y], [axis_x, axis_y - knuckle_r], [axis_x - 2.5, axis_y - knuckle_r], [158.6, 1 - back_y - thick], [axis_x - 7, 1 - back_y - thick]])
+    knuckle = barrel + foot
   }
   knuckle_a = extrude(knuckle_plan, 10)
-  knuckles = repeat(knuckle_a, at: [[0, 0, 0], [0, 0, 20.8], [0, 0, 148.4], [0, 0, 169.2]])
+  knuckles = repeat(knuckle_a, at: [[0, 0, 0], [0, 0, 26.8], [0, 0, 148.4], [0, 0, 175.2]])
 
   // The pin runs right through and stands on the sill.
   sketch pin_plan on xy(226) { pin = circle(d: pin_d, center: [axis_x, axis_y]) }
@@ -78,7 +146,7 @@ part "Lattice shutter" {
   pull_recess = cut(seat_plan, depth: 1.2)
 
   // The last millimetre of the border is black, a separate body in the same print.
-  sketch face_plan on xz(back_y + thick) { all = rect(400, 400, center: [0, 113]) }
+  sketch face_plan on xz(back_y + thick) { all = rect(200, 400, center: [58.6, 113]) }
   face_step = cut(face_plan, depth: 1)
 
   frame print_bed = place(border.start, at: [0, 0])

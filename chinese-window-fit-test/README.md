@@ -1,6 +1,6 @@
 # Chinese window quick fit test
 
-Small, true-size pieces cut from the [lattice window](../chinese-window-frame/), to check the fits before the full print. One color, about 82 g of PLA.
+Small, true-size pieces cut from the [lattice window](../chinese-window-frame/), to check the fits before the full print. One color, about 89 g of PLA.
 
 ## Files
 

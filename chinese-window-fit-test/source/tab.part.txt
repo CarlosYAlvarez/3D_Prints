@@ -2,7 +2,7 @@ partdown 2
 part "Frame tab" {
   material "PLA"
   color "#b8322a"
-  made by print(walls: 3, infill: 15)
+  made by print(walls: 4, infill: 15)
   or made by print(process: "SLS"), material "PA12"
 
   // The real right frame half. It follows that file, so the fits carry over.

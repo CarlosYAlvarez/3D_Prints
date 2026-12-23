@@ -21,7 +21,7 @@
   },
   {
    "name": "#8 × 1¼ in pan head screw, with matching wall anchor",
-   "note": "The loaded window weighs about 1.2 kg. Choose anchors rated for at least 5 kg each in your kind of wall, made for this screw size and length.\nHead 7.5 to 9 mm wide and no thicker than 4 mm. No longer than 1¼ in.",
+   "note": "The loaded window weighs about 1.3 kg. Choose anchors rated for at least 5 kg each in your kind of wall, made for this screw size and length.\nHead 7.5 to 9 mm wide and no thicker than 4 mm. No longer than 1¼ in.",
    "count": 2
   }
  ],

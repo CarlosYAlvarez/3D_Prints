@@ -2,7 +2,7 @@ partdown 2
 part "Frame, left half" {
   material "PLA"
   color "#b8322a"
-  made by print(walls: 3, infill: 15, multicolor: true, piece: "frame_left")
+  made by print(walls: 4, infill: 15, multicolor: true, piece: "frame_left")
   or made by print(process: "SLS"), material "PA12"
 
   // rough: sized for a 304.8 x 203.2 x 19.05 mm canvas, with about 1.5 mm to spare all round for its folds.
@@ -33,10 +33,11 @@ part "Frame, left half" {
 
   // Hinge lugs. The pin through them is a length of 1.75 mm filament.
   param pin_d: length = 2.2 in 2..2.6 "Hinge hole"
-  let axis_x = -162.5
-  let axis_y = -32.9
-  sketch lug_plan on xy(34) { lug = circle(r: 3.2, center: [axis_x, axis_y]) + rect(6.4, 5.9, center: [axis_x, axis_y + 2.95]) }
-  lug = extrude(lug_plan, 10)
+  let axis_x = -163
+  let axis_y = -33.9
+  // why: 16 mm tall and 8 mm wide, since this is where a push on an open shutter loads the frame most.
+  sketch lug_plan on xy(31) { lug = circle(r: 4, center: [axis_x, axis_y]) + polygon([[-159, -28.5], [-166, -28.5], [-166, -29], [-167, -30], [-167, axis_y], [-159, axis_y]]) }
+  lug = extrude(lug_plan, 16)
   lugs = repeat(lug, count: 2, by: [0, 0, 148.4])
   sketch pin_plan on xy(226) { pin = circle(d: pin_d, center: [axis_x, axis_y]) }
   pin_holes = cut(pin_plan, depth: 225.5)

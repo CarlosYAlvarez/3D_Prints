@@ -1,6 +1,6 @@
 {
  "title": "Shutter pushed up",
- "format": "3.130",
+ "format": "3.134",
  "target": 2,
  "body": "frame_left",
  "inputs": [
@@ -11,10 +11,10 @@
  ],
  "partMaterial": "PLA",
  "madeFor": {
-  "loads": "source=dngkj4r2166136261;axis=z;parts=2bns9,2,1 50fba,1,1 bxgb1,2,1 c2ag5,2,0 hwocm,1,1 l9232,1,1 lbr0u,4,2 m6589,1,1 pp3qb,1,0 qrysj,1,1 talwn,2,1 vz7p5,2,1 z33d2,1,0 zyl18,1,1;2bns9:contact=-172,0,-172,-158.6 -54,4,-54,-29.4 -8,242,1.5,225;50fba:contact=-172,0,-153,0 -54,4,-29,-28.2 -8,242,8.5,217.5;bxgb1:contact=-172,0,-172,-166 -54,4,-54,-35.2 -8,242,1.5,225;hwocm:contact=-172,0,-10,0 -54,4,-54,4 -8,242,226,242;l9232:contact=-172,0,-10,0 -54,4,-54,4 -8,242,-8,242;lbr0u:contact=-172,0,-163,-99.3,-141,-80.7 -54,4,0.3,0.3,3.3,3.3 -8,242,1,103.7,23,122.3;m6589:contact=-172,0,-172,0 -54,4,-54,4 -8,242,226,242;qrysj:contact=-172,0,0,0 -54,4,-29,-28.2 -8,242,8.5,217.5;talwn:contact=-172,0,-163.4,-161.6 -54,4,-33.8,-32 -8,242,0.5,222.5;vz7p5:contact=-172,0,-172,-137 -54,4,-22,2 -8,242,232,236;zyl18:contact=-172,0,-152.4,0 -54,4,-20.4,-1 -8,242,10.1,213.3;l9232:material=PLA;m6589:material=PLA;hwocm:material=PLA;canvas.grams=499.0103;eave_left.grams + eave_right.grams=192.6343;shutter_left.body.grams + shutter_left.face.grams=67.71284;frame_left.screw_d - 4.2 mm=0.6;#=gqhbbe",
-  "touches": "0=1;0:l9232=1;1=1;1:l9232=1;1:m6589=0.51;1:hwocm=0.51;2=0.91;2:zyl18=0.89;3=1;3:m6589=1;4=0.95;4:2bns9=0.95;4:talwn=0.55;5=1;5:2bns9=1;5:talwn=1;6=1;6:2bns9=1;6:talwn=1;7=1;7:m6589=1",
+  "loads": "source=d18fdpf42166136261;axis=z;parts=2bns9,2,1 50fba,1,1 bxgb1,2,1 c2ag5,2,0 hwocm,1,1 l9232,1,1 lbr0u,4,2 m6589,1,1 pp3qb,1,0 qrysj,1,1 talwn,2,1 vz7p5,2,1 z33d2,1,0 zyl18,1,1;2bns9:contact=-172,0,-172,-157.7 -54,4,-54,-28.6 -8,242,1.5,225;50fba:contact=-172,0,-153,0 -54,4,-29,-28.2 -8,242,8.5,217.5;bxgb1:contact=-172,0,-172,-166.7 -54,4,-54,-36.6 -8,242,1.5,225;hwocm:contact=-172,0,-10,0 -54,4,-54,4 -8,242,226,242;l9232:contact=-172,0,-10,0 -54,4,-54,4 -8,242,-8,242;lbr0u:contact=-172,0,-163,-99.3,-141,-80.7 -54,4,0.3,0.3,3.3,3.3 -8,242,1,103.7,23,122.3;m6589:contact=-172,0,-172,0 -54,4,-54,4 -8,242,226,242;qrysj:contact=-172,0,0,0 -54,4,-29,-28.2 -8,242,8.5,217.5;talwn:contact=-172,0,-163.9,-162.1 -54,4,-34.8,-33 -8,242,0.5,222.5;vz7p5:contact=-172,0,-172,-137 -54,4,-22,2 -8,242,232,236;zyl18:contact=-172,0,-152.4,0 -54,4,-20.4,-1 -8,242,10.1,213.3;l9232:material=PLA;m6589:material=PLA;hwocm:material=PLA;canvas.grams=499.0103;eave_left.grams + eave_right.grams=192.6343;shutter_left.body.grams + shutter_left.face.grams=106.0506;frame_left.screw_d - 4.2 mm=0.6;#=13auppy",
+  "touches": "0=1;0:l9232=1;1=1;1:l9232=1;1:m6589=0.51;1:hwocm=0.51;2=0.91;2:zyl18=0.89;3=1;3:m6589=1;4=0.99;4:2bns9=0.99;4:talwn=0.34;5=1;5:2bns9=1;5:talwn=1;6=1;6:2bns9=1;6:talwn=1;7=1;7:m6589=1",
   "strength": "formed=",
-  "answer": "source=dngkj4r2166136261;axis=z;solid=4273171156;strength=1204308417;up=[0,0,1];asked=2786222311;seconds=23"
+  "answer": "source=d18fdpf42166136261;axis=z;solid=4128190486;strength=429919220;up=[0,0,1];asked=3072576526;seconds=25"
  },
  "partBox": [
   [-172,-54,-8],
@@ -57,7 +57,7 @@
   {
    "name": "Shutter lifts",
    "faces": [
-    "lug flat [0,0,-1] from [-165.7,-36.1,34] to [-159.3,-29,34] 0t7z-lpm3-82-@w3c9"
+    "lug flat [0,0,-1] from [-167,-37.9,31] to [-159,-29,31] 0t7z-lpm3-84-@w3c9"
    ],
    "newtons": [0,0,30],
    "supports": false
@@ -65,17 +65,17 @@
   {
    "name": "Top hinge",
    "faces": [
-    "pin_holes hole [0,0,-1] from [-163.6,-34,182.4] to [-161.4,-31.8,192.4] 0t7z-bt4j-314-4lj4-@68va"
+    "pin_holes hole [0,0,-1] from [-164.1,-35,179.4] to [-161.9,-32.8,195.4] 0t7z-bt4j-314-2a4j-@68va"
    ],
-   "newtons": [31.4,0,0],
+   "newtons": [31.5,0,0],
    "supports": false
   },
   {
    "name": "Low hinge",
    "faces": [
-    "pin_holes hole [0,0,-1] from [-163.6,-34,34] to [-161.4,-31.8,44] 0t7z-m3x4-314-4lj4-@68va"
+    "pin_holes hole [0,0,-1] from [-164.1,-35,31] to [-161.9,-32.8,47] 0t7z-m3x4-314-2a4j-@68va"
    ],
-   "newtons": [-31.4,0,0],
+   "newtons": [-31.5,0,0],
    "supports": false
   },
   {

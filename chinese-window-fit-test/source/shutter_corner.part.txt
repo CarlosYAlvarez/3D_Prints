@@ -11,6 +11,6 @@ part "Shutter corner" {
   sketch keep_plan on xz { keep_area = rect(60, 61, center: [158, 31.5]) }
   corner_only = cut(keep_plan, outside: true)
 
-  frame hinge = place(origin: [162.5, -32.9, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame hinge = place(origin: [163, -33.9, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(origin: [145, -29.9, 25], z: [0, 1, 0])
 }

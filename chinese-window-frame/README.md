@@ -1,6 +1,6 @@
 # Chinese lattice window photo frame
 
-A wall-hung red and black window that holds a landscape 12 × 8 × 0.75 in canvas print. Two shutters with a cracked-ice lattice open to show the picture, under a tiled roof that lifts off.
+A wall-hung red and black window that holds a landscape 12 × 8 × 0.75 in canvas print. Two shutters with a traditional geometric lattice open to show the picture, under a tiled roof that lifts off.
 
 Print the [quick fit test](../chinese-window-fit-test/) before the full window.
 
@@ -24,12 +24,12 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 | Canvas pocket | 308 × 206 × 20.5 deep |
 | Visible opening | 295 × 193 |
 | Clear wall needed each side for open shutters | about 160 |
-| Loaded weight | about 1.2 kg |
+| Loaded weight | about 1.3 kg |
 
 ## Printing
 
 - Bambu Lab P1S with an AMS, red and black PLA, 0.4 mm nozzle, 0.2 mm layers. No supports; add a brim to the roof halves.
-- About 411 g of red and 235 g of black, plus waste from color changes.
+- About 527 g of red and 235 g of black, plus waste from color changes.
 - Measure your canvas first, folded corners included.
 
 ## Hanging

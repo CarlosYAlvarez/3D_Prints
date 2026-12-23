@@ -1,0 +1,45 @@
+{
+ "title": "Shutter edge lifted",
+ "format": "3.134",
+ "target": 2,
+ "body": "shutter_right.body",
+ "inputs": [
+  "shutter_right.pull.grams",
+  "frame_right.pin_d - shutter_right.body.pin_d"
+ ],
+ "partMaterial": "PLA",
+ "madeFor": {
+  "loads": "source=d18fdpf42166136261;axis=z;parts=21y8x,1,0 2bns9,1,0 50fba,1,0 bxgb1,2,1 c2ag5,2,1 hwocm,1,1 l9232,1,1 lbr0u,4,0 m6589,1,0 pp3qb,1,0 qrysj,1,0 talwn,2,1 vz7p5,2,0 z33d2,1,0 zyl18,1,0;bxgb1:contact=0.5,167,0.5,158.6 -37.9,-29.9,-36.9,-35.9 1.5,225,1.5,225;c2ag5:contact=0.5,167,0.5,26.5 -37.9,-29.9,-37.9,-35.7 1.5,225,87,139;hwocm:contact=0.5,167,136.8,167 -37.9,-29.9,-37.9,-29.9 1.5,225,225,225;l9232:contact=0.5,167,141,167 -37.9,-29.9,-37.9,-29.9 1.5,225,1.5,225;talwn:contact=0.5,167,161.8,164.2 -37.9,-29.9,-35.1,-32.7 1.5,225,1.5,222.5;l9232:material=PLA;talwn:material=PLA;shutter_right.pull.grams=3.791678;frame_right.pin_d - shutter_right.body.pin_d=0;#=89c2mm",
+  "touches": "0=1;0:l9232=1;0:talwn=1;1=0",
+  "strength": "formed=",
+  "answer": "source=d18fdpf42166136261;axis=z;solid=2467738924;strength=1362842861;up=[0,0,1];asked=2023233653;seconds=36"
+ },
+ "partBox": [
+  [0.5,-37.9,1.5],
+  [167,-29.9,225]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "seconds": 0,
+ "clamps": [
+  {
+   "name": "Hinge pin",
+   "faces": [
+    "pin_hole hole [0,0,-1] from [161.9,-35,20.6] to [164.1,-32.8,30.6] 0t7z-lbb2-314-my3k-my3k-@stzx",
+    "pin_hole hole [0,0,-1] from [161.9,-35,47.4] to [164.1,-32.8,57.4] 0t7z-b0ih-314-my3k-my3k-@stzx",
+    "pin_hole hole [0,0,-1] from [161.9,-35,169] to [164.1,-32.8,179] 0t7z-c520-314-my3k-my3k-@stzx",
+    "pin_hole hole [0,0,-1] from [161.9,-35,195.8] to [164.1,-32.8,205.8] 0t7z-w3rv-314-my3k-my3k-@stzx"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Hand",
+   "faces": [
+    "border flat [0,0,-1] from [0.5,-35.9,1.5] to [158.6,-29.9,1.5] 0t7z-btwd-100-4s6d-uz1a-@i59n"
+   ],
+   "spot": [4,-33.02,1.5],
+   "newtons": [0,0,30]
+  }
+ ]
+}

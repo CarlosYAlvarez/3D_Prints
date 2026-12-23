@@ -2,7 +2,7 @@ partdown 2
 part "Black line, right" {
   material "PLA"
   color "#484848"
-  made by print(walls: 3, infill: 15, multicolor: true, piece: "frame_right")
+  made by print(walls: 4, infill: 15, multicolor: true, piece: "frame_right")
   or made by print(process: "SLS"), material "PA12"
 
   // Step-cornered line around the opening.

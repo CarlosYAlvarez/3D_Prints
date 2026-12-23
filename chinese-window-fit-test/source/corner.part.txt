@@ -2,7 +2,7 @@ partdown 2
 part "Frame corner" {
   material "PLA"
   color "#b8322a"
-  made by print(walls: 3, infill: 15)
+  made by print(walls: 4, infill: 15)
   or made by print(process: "SLS"), material "PA12"
 
   // The real right frame half. It follows that file, so the fits carry over.
@@ -14,7 +14,7 @@ part "Frame corner" {
   // The front of the sill does nothing here, so it is left off.
   sill_front_off = cut(above: xz(42))
 
-  frame hinge = place(origin: [162.5, -32.9, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame hinge = place(origin: [163, -33.9, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame at_wall = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(origin: [150, 4, 20], z: [0, 1, 0])
 }
