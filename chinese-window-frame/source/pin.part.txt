@@ -4,7 +4,7 @@ part "Hinge pin" {
   color "#484848"
   bought
   designation "1.75 mm filament x {length}"
-  param length: length = 222 in 200..225 "Length"
+  param length: length = 225 in 200..230 "Length"
   // A straightened offcut of the same black filament.
   sketch plan on xy { rod = circle(d: 1.75) }
   rod = extrude(plan, length)

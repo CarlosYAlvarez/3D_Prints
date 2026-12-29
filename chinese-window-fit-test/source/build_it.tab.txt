@@ -2,7 +2,8 @@
  "title": "Build it",
  "about": "Print the test pieces and judge each fit",
  "show": "build",
- "format": "3.134",
+ "format": "4.161",
+ "migratedFrom": "1abfed5=1mg6m0z",
  "buy": [
   {
    "name": "{material} filament, 1.75 mm, one color",
@@ -16,7 +17,7 @@
     "eave_key.part",
     "wedge.part"
    ],
-   "note": "About {grams as mass}, plus a short offcut for the hinge pin. Use the same kind as for the full window.",
+   "note": "About {parts.mass as mass}, plus a short offcut for the hinge pin. Use the same kind as for the full window.",
    "inputs": [
     "material = PLA"
    ]
@@ -96,7 +97,7 @@
      "slide": [
       0,
       0,
-      12
+      "12 mm"
      ]
     },
     {
@@ -104,7 +105,7 @@
      "on": "ring_right",
      "from": "+y",
      "slide": [
-      -12,
+      "-12 mm",
       0,
       0
      ]

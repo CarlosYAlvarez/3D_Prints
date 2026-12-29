@@ -1,6 +1,6 @@
 {
  "title": "Lattice pressed",
- "format": "3.134",
+ "format": "5.161",
  "target": 2,
  "body": "shutter_right.body",
  "inputs": [
@@ -9,26 +9,27 @@
  ],
  "partMaterial": "PLA",
  "madeFor": {
-  "loads": "source=d18fdpf42166136261;axis=z;parts=21y8x,1,0 2bns9,1,0 50fba,1,0 bxgb1,2,1 c2ag5,2,1 hwocm,1,1 l9232,1,1 lbr0u,4,0 m6589,1,0 pp3qb,1,0 qrysj,1,0 talwn,2,1 vz7p5,2,0 z33d2,1,0 zyl18,1,0;bxgb1:contact=0.5,167,0.5,158.6 -37.9,-29.9,-36.9,-35.9 1.5,225,1.5,225;c2ag5:contact=0.5,167,0.5,26.5 -37.9,-29.9,-37.9,-35.7 1.5,225,87,139;hwocm:contact=0.5,167,136.8,167 -37.9,-29.9,-37.9,-29.9 1.5,225,225,225;l9232:contact=0.5,167,141,167 -37.9,-29.9,-37.9,-29.9 1.5,225,1.5,225;talwn:contact=0.5,167,161.8,164.2 -37.9,-29.9,-35.1,-32.7 1.5,225,1.5,222.5;l9232:material=PLA;talwn:material=PLA;shutter_right.pull.grams=3.791678;frame_right.pin_d - shutter_right.body.pin_d=0;#=89c2mm",
+  "loads": "source=d1aezr8t2166136261@3;axis=z;parts=21y8x,1,0 2bns9,1,0 50fba,1,0 bxgb1,2,1 c2ag5,2,1 hwocm,1,1 l9232,1,1 lbr0u,4,0 m6589,1,0 pp3qb,1,0 qrysj,1,0 talwn,2,1 vz7p5,2,0 z33d2,1,0 zyl18,1,0;bxgb1:contact=0.5,169.5,0.5,161.1 -40.9,-32.9,-39.9,-38.9 1.5,228,1.5,228;c2ag5:contact=0.5,169.5,0.5,26.5 -40.9,-32.9,-40.9,-38.7 1.5,228,88.5,140.5;hwocm:contact=0.5,169.5,145.4,169.5 -40.9,-32.9,-40.9,-32.9 1.5,228,228,228;l9232:contact=0.5,169.5,145.4,169.5 -40.9,-32.9,-40.9,-32.9 1.5,228,1.5,228;talwn:contact=0.5,169.5,164.6,166.4 -40.9,-32.9,-37.8,-36 1.5,228,1.5,225.5;l9232:material=PLA;talwn:material=PLA;shutter_right.pull.grams @ shutter_right.pull.grams:g1:3.791678=3.791678;frame_right.pin_d - shutter_right.body.pin_d @ frame_right.pin_d:mm1:2.2 shutter_right.body.pin_d:mm1:2.2=0;l9232:layout=46700,0,175.9,46.3,118.5,169,8,226.5;bxgb1:layout=72800,168,80.8,128.6,114.8,169,8,226.5;c2ag5:layout=2700,171.8,13.5,128.6,114.5,169,8,226.5;making=16i7gw4;weighed=1d231ut,118cgnt;#=wo6xfp",
   "touches": "0=1;0:l9232=1;0:talwn=1;1=0;2=1;2:bxgb1=1;2:c2ag5=1",
   "strength": "formed=",
-  "answer": "source=d18fdpf42166136261;axis=z;solid=2467738924;strength=1362842861;up=[0,0,1];asked=4121544177;seconds=29"
+  "answer": "source=dyhfv7b2166136261@3;axis=z;solid=2249208875;strength=1362842861;up=[0,0,1];asked=2366679752;seconds=31",
+  "edges": "4kxzzs=x 58.3~58.3 0.5~167.16 middle min0:56.7 min1:59.9,y -32.9~-32.9 -32.9~-32.9 near min:-32.9 min:-32.9,z 114.5~114.5 1.5~228 middle min2:113.15 min3:116.35|lattice flat [-1,0,0] from [56.7,-38.9,98.35] to [56.7,-32.9,131.15] 0t7z-gljg-100-u9yn-87ac-k@3-@hwsh|lattice flat [1,0,0] from [59.9,-38.9,98.35] to [59.9,-32.9,131.15] 0t7z-wes4-100-74rr-k8q6-k@3-@jhug|lattice flat [0,0,-1] from [28.97,-38.9,113.15] to [48.2,-32.9,113.15] 0t7z-u09o-100-qnz1-p7tu-k@3-@f6fq|lattice flat [0,0,1] from [28.94,-38.9,116.35] to [48.2,-32.9,116.35] 0t7z-5012-100-kb6m-mua8-k@3-@kyk7"
  },
  "partBox": [
-  [0.5,-37.9,1.5],
-  [167,-29.9,225]
+  [0.5,-40.9,1.5],
+  [169.5,-32.9,228]
  ],
  "partUp": [0,0,1],
  "down": [0,0,-1],
- "seconds": 0,
+ "loadDuration": 0,
  "clamps": [
   {
    "name": "Hinge pin",
    "faces": [
-    "pin_hole hole [0,0,-1] from [161.9,-35,20.6] to [164.1,-32.8,30.6] 0t7z-lbb2-314-my3k-my3k-@stzx",
-    "pin_hole hole [0,0,-1] from [161.9,-35,47.4] to [164.1,-32.8,57.4] 0t7z-b0ih-314-my3k-my3k-@stzx",
-    "pin_hole hole [0,0,-1] from [161.9,-35,169] to [164.1,-32.8,179] 0t7z-c520-314-my3k-my3k-@stzx",
-    "pin_hole hole [0,0,-1] from [161.9,-35,195.8] to [164.1,-32.8,205.8] 0t7z-w3rv-314-my3k-my3k-@stzx"
+    "pin_hole hole [0,0,-1] from [164.4,-38,20.6] to [166.6,-35.8,30.6] 0t7z-lbb2-314-hab5-hab5-k@3-@stzx",
+    "pin_hole hole [0,0,-1] from [164.4,-38,47.4] to [166.6,-35.8,57.4] 0t7z-b0ih-314-hab5-hab5-k@3-@stzx",
+    "pin_hole hole [0,0,-1] from [164.4,-38,172] to [166.6,-35.8,182] 0t7z-c520-314-hab5-hab5-k@3-@stzx",
+    "pin_hole hole [0,0,-1] from [164.4,-38,198.8] to [166.6,-35.8,208.8] 0t7z-w3rv-314-hab5-hab5-k@3-@stzx"
    ]
   }
  ],
@@ -36,18 +37,18 @@
   {
    "name": "Hand",
    "faces": [
-    "sliver_fill flat [0,1,0] from [0.5,-29.9,1.5] to [164.66,-29.9,225] 0t7z-lpm3-42-@jml5"
+    "sliver_fill flat [0,1,0] from [0.5,-32.9,1.5] to [167.16,-32.9,228] 0t7z-lpm3-42-k@3-@jml5"
    ],
-   "spot": [57.05,-29.9,113],
-   "newtons": [0,-30,0],
+   "spot": ["58.3 mm","-32.9 mm","114.5 mm"],
+   "force": [0,"-30 N",0],
    "supports": false
   },
   {
    "name": "Wall behind pull",
    "faces": [
-    "pull_recess flat [0,-1,0] from [0.5,-35.7,86.8] to [26.7,-35.7,139.2] 0t7z-lpm3-79-@mcv8"
+    "pull_recess flat [0,-1,0] from [0.5,-38.7,88.3] to [26.7,-38.7,140.7] 0t7z-lpm3-79-k@3-@mcv8"
    ],
-   "newtons": [0,20.9968449,0],
+   "force": [0,"20.8994175 N",0],
    "supports": true
   }
  ]

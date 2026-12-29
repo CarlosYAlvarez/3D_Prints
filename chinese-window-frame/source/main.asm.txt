@@ -26,8 +26,9 @@ assembly "Chinese lattice window frame" {
   joint pull_left = prismatic(eave_left.key_seat, key_left.seat, same_way: true, limit: 0..32, at: 0)
   joint canvas_rests = fixed(frame_left.canvas_seat, canvas.foot, same_way: true)
 
-  joint open_right = revolute(frame_right.hinge, shutter_right.body.hinge, same_way: true, limit: 0..175 deg, at: 115 deg)
-  joint open_left = revolute(frame_left.hinge, shutter_left.body.hinge, same_way: true, limit: -175..0 deg, at: -115 deg)
+  // Drawn straight out, so that the shutters lie straight on the print bed.
+  joint open_right = revolute(frame_right.hinge, shutter_right.body.hinge, same_way: true, limit: 0..175 deg, at: 90 deg)
+  joint open_left = revolute(frame_left.hinge, shutter_left.body.hinge, same_way: true, limit: -175..0 deg, at: -90 deg)
 
   // Second-color inlays, printed together with the piece that holds them.
   joint inlay_a = fixed(frame_left.at_wall, line_left.at_wall, same_way: true)
