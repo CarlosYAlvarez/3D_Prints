@@ -14,8 +14,7 @@
     "shutter_corner.part",
     "tab.part",
     "roof_end.part",
-    "eave_key.part",
-    "wedge.part"
+    "eave_key.part"
    ],
    "note": "About {parts.mass as mass}, plus a short offcut for the hinge pin. Use the same kind as for the full window.",
    "inputs": [
@@ -48,8 +47,7 @@
     "shutter_corner.part",
     "tab.part",
     "roof_end.part",
-    "eave_key.part",
-    "wedge.part"
+    "eave_key.part"
    ],
    "inputs": [
     "method = print"
@@ -57,7 +55,7 @@
    "steps": [
     {
      "title": "Print all the test pieces",
-     "note": "One color, no supports, on three plates.\nPrint the small pieces first if you want the quickest answers.\nUse a brim if a thin outline lifts at its corners.\nClear any strings from the slots and holes.",
+     "note": "One color, no supports.\nThe outline halves have their own plates, so you can print just those to check that your canvas fits.\nUse a brim if a thin outline lifts at its corners.\nClear any strings from the slots and holes.",
      "by": "print"
     }
    ]
@@ -66,7 +64,7 @@
  "steps": [
   {
    "title": "Push the outline halves together, dry",
-   "note": "Do not use glue.\nGood: they push together by hand and stay flat.\nToo tight: they need sanding or force. Too loose: they fall apart when lifted.",
+   "note": "Lay them on a flat table and press the tongues into their slots. Do not use glue.\nClose both seams fully, or the outline measures too wide.",
    "moves": [
     {
      "add": "ring_left",
@@ -77,38 +75,12 @@
   },
   {
    "title": "Slide your canvas into the outline",
-   "note": "Push gently, folded corners too.\nGood: it goes in with a small gap all round.\nBad: it sticks or bends the outline. The window's pocket then needs to be bigger.",
+   "note": "With the outline flat on the table, lower the canvas in. Then slide the outline over its whole thickness, folded corners too.\nGood: it passes with a small gap all round.\nBad: it sticks or bends the outline. The window's pocket then needs to be bigger.",
    "moves": [
     {
      "add": "canvas",
      "on": "ring_right",
      "from": "-y"
-    }
-   ]
-  },
-  {
-   "title": "Push in the two wedges",
-   "note": "Narrow end first, outward into the slots behind the canvas.\nGood: each jams by hand and comes out again with a pen tip.",
-   "moves": [
-    {
-     "add": "wedges[0]",
-     "on": "ring_right",
-     "from": "+y",
-     "slide": [
-      0,
-      0,
-      "12 mm"
-     ]
-    },
-    {
-     "add": "wedges[1]",
-     "on": "ring_right",
-     "from": "+y",
-     "slide": [
-      "-12 mm",
-      0,
-      0
-     ]
     }
    ]
   },
