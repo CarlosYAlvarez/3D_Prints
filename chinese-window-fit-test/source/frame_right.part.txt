@@ -5,23 +5,23 @@ part "Frame, right half" {
   made by print(walls: 4, infill: 15, multicolor: true, piece: "frame_right")
   or made by print(process: "SLS"), material "PA12"
 
-  // rough: sized for a canvas measured at 309 x 206 x 21.7 mm, folds included, with 4 mm to spare in width, 1 mm in height and about 2 mm in depth.
+  // rough: sized for a canvas that the test print showed to be up to 308.8 x 204.7 x 21.7 mm, folds included, with 1.2 mm to spare in width, 1.3 mm in height and 1.8 mm in depth.
   // Half of the window frame. The canvas goes in from behind.
   sketch body_plan on xz(-4) { outline = rect(168.5, 229, center: [84.25, 114.5]) }
   body = extrude(body_plan, 36)
-  sketch pocket_plan on xz(23.5) { pocket = rect(313, 207, center: [0, 113.5]) }
+  sketch pocket_plan on xz(23.5) { pocket = rect(310, 206, center: [0, 113]) }
   pocket = cut(pocket_plan, depth: 40)
 
   // why: the front lip slopes at 45 degrees behind, so it prints without support.
-  sketch lip_back on xz(23.4) { outline = rect(313, 207, center: [0, 113.5]) }
-  sketch lip_front on xz(29.9) { outline = rect(300, 194, center: [0, 113.5]) }
+  sketch lip_back on xz(23.4) { outline = rect(310, 206, center: [0, 113]) }
+  sketch lip_front on xz(28.4) { outline = rect(300, 196, center: [0, 113]) }
   lip_slope = cut(loft: [lip_back, lip_front])
-  sketch view_plan on xz(32) { view = rect(300, 194, center: [0, 113.5]) }
+  sketch view_plan on xz(32) { view = rect(300, 196, center: [0, 113]) }
   view = cut(view_plan, depth: 4)
 
   // Step-cornered line around the opening.
   sketch line_plan on xz(32) {
-    outer = polygon([[-149.5, 8.5], [149.5, 8.5], [149.5, 14.5], [155.5, 14.5], [155.5, 212.5], [149.5, 212.5], [149.5, 218.5], [-149.5, 218.5], [-149.5, 212.5], [-155.5, 212.5], [-155.5, 14.5], [-149.5, 14.5]])
+    outer = polygon([[-149.5, 7], [149.5, 7], [149.5, 13], [155.5, 13], [155.5, 213], [149.5, 213], [149.5, 219], [-149.5, 219], [-149.5, 213], [-155.5, 213], [-155.5, 13], [-149.5, 13]])
     outline = outer - offset(outer, -1.4)
   }
   line = cut(line_plan, depth: 0.8)
@@ -64,11 +64,11 @@ part "Frame, right half" {
   sketch low_mouth on xy(10.02) { outline = polygon([[90 - 9, 0], [90 + 9, 0], [90 + 6, 4], [90 - 6, 4]]) }
   sketch low_end on xy(-0.5) { outline = polygon([[90 - 8.48, 0], [90 + 8.48, 0], [90 + 5.48, 4], [90 - 5.48, 4]]) }
   low_slot = cut(loft: [low_mouth, low_end])
-  sketch side_mouth on yz(156.48) { outline = polygon([[0, 105.5], [0, 123.5], [4, 120.5], [4, 108.5]]) }
-  sketch side_end on yz(167) { outline = polygon([[0, 106.02], [0, 122.98], [4, 119.98], [4, 109.02]]) }
+  sketch side_mouth on yz(154.98) { outline = polygon([[0, 105.5], [0, 123.5], [4, 120.5], [4, 108.5]]) }
+  sketch side_end on yz(165.5) { outline = polygon([[0, 106.02], [0, 122.98], [4, 119.98], [4, 109.02]]) }
   side_slot = cut(loft: [side_mouth, side_end])
   frame low_key = place(origin: [90, 0.3, 10], z: [0, 1, 0], x: [-1, 0, 0])
-  frame side_key = place(origin: [156.5, 0.3, 114.5], z: [0, 1, 0], x: [0, 0, -1])
+  frame side_key = place(origin: [155, 0.3, 114.5], z: [0, 1, 0], x: [0, 0, -1])
 
   // Tongues that slide into the left half, with glue.
   sketch dove_plan on xz(-4) {

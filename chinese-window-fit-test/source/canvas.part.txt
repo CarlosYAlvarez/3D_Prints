@@ -3,10 +3,10 @@ part "Canvas print" {
   material "Canvas on pine" (density: 0.00042 g/mm3)
   color "#dfe6e4"
   bought
-  designation "Canvas print 12 x 8 x 0.75 in, measured 309 x 206 x 21.7 mm"
+  designation "Canvas print 12 x 8 x 0.75 in, measured up to 308.8 x 204.7 x 21.7 mm"
 
   // rough: the picture is a stand-in for the user's own photo.
-  sketch plan on xz { outline = rect(309, 206, center: [0, 103]) }
+  sketch plan on xz { outline = rect(308.8, 204.7, center: [0, 102.35]) }
   block = extrude(plan, 21.7)
   sketch sun_plan on xz(21.7) { sun = circle(d: 40, center: [70, 142]) }
   sun = extrude(sun_plan, 0.1)

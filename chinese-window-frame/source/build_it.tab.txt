@@ -39,7 +39,7 @@
  "before": [
   {
    "title": "Measure your canvas first",
-   "note": "Measure width, height and depth, folds included.\nThe pocket is 313 × 207 mm and 23.5 mm deep, for a canvas up to about 311 × 206 × 22.5 mm.\nIf yours is bigger, change the design before you print."
+   "note": "Measure width, height and depth, folds included.\nThe pocket is 310 × 206 mm and 23.5 mm deep, for a canvas up to about 309 × 205 × 22.5 mm.\nIf yours is bigger, change the design before you print."
   },
   {
    "title": "Choose a cool spot on the wall",

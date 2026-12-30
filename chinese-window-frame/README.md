@@ -1,6 +1,6 @@
 # Chinese lattice window photo frame
 
-A wall-hung red and black window that holds a landscape 12 × 8 in canvas print, measured at 309 × 206 × 21.7 mm. Two shutters with a traditional geometric lattice open to show the picture, under a tiled roof that lifts off.
+A wall-hung red and black window that holds a landscape 12 × 8 in canvas print, measured at about 309 × 205 × 21.7 mm. Two shutters with a traditional geometric lattice open to show the picture, under a tiled roof that lifts off.
 
 Print the [quick fit test](../chinese-window-fit-test/) before the full window.
 
@@ -21,8 +21,8 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 
 | Size | Value |
 |---|---|
-| Canvas pocket | 313 × 207 × 23.5 deep |
-| Visible opening | 300 × 194 |
+| Canvas pocket | 310 × 206 × 23.5 deep |
+| Visible opening | 300 × 196 |
 | Clear wall needed each side for open shutters | about 160 |
 | Loaded weight | about 1.4 kg |
 
@@ -30,9 +30,9 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 
 - Bambu Lab P1S with an AMS, red and black PLA, 0.4 mm nozzle, 0.2 mm layers. No supports; add a brim to the roof halves only.
 - The frame halves are 253 mm long on a 256 mm bed: no brim, do not turn them, and slide them sideways to make room for the AMS prime tower.
-- About 560 g of red and 235 g of black, plus waste from color changes.
+- About 566 g of red and 235 g of black, plus waste from color changes.
 - The print files are set up as red and black. For other colors, assign your filaments to the parts in the slicer; the viewer shows how much of each you need.
-- Measure your canvas first, folded corners included. The pocket suits one up to about 311 × 206 × 22.5 mm.
+- Measure your canvas first, folded corners included. The pocket suits one up to about 309 × 205 × 22.5 mm.
 
 ## Hanging
 

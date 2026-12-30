@@ -1,4 +1,4 @@
-{"title":"Try it","about":"Try the canvas, the hinge and the roof key","show":"world","format":"4.161","migratedFrom":"umkydn=1qxi776","physics":7,"result":"simulated",
+{"title":"Try it","about":"Try the canvas, the hinge and the roof key","show":"world","format":"4.162","migratedFrom":"umkydn=1qxi776","physics":7,"result":"simulated",
 "place":"workbench","design":{"fixed":true},
 "joints":{"slide_canvas":{"start":"70 mm","friction":"1 N","sound":"plain"},"swing":{"start":0,"friction":"0.005 N·m","sound":"plain"},"pull_key":{"friction":"1 N","sound":"plain"},"lift_roof":{"friction":"0.5 N","sound":"plain"}},
 "grips":{"key":{"kind":"pinch","at":["7.5 mm","-14 mm",0],"from":[0.5,-1,0],"thumb":[0,0,1]},"shutter_corner":{"kind":"pinch","at":["132.5 mm","-36 mm","20 mm"],"from":[-1,-0.4,0],"thumb":[0,1,0]}},
