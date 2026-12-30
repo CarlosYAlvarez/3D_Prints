@@ -5,23 +5,23 @@ part "Frame, right half" {
   made by print(walls: 4, infill: 15, multicolor: true, piece: "frame_right")
   or made by print(process: "SLS"), material "PA12"
 
-  // rough: sized for a canvas measured at 309 x 206 x 21.7 mm, folds included, with 4 mm to spare in width, 3 mm in height and about 2 mm in depth.
+  // rough: sized for a canvas measured at 309 x 206 x 21.7 mm, folds included, with 4 mm to spare in width, 1 mm in height and about 2 mm in depth.
   // Half of the window frame. The canvas goes in from behind.
   sketch body_plan on xz(-4) { outline = rect(168.5, 229, center: [84.25, 114.5]) }
   body = extrude(body_plan, 36)
-  sketch pocket_plan on xz(23.5) { pocket = rect(313, 209, center: [0, 114.5]) }
+  sketch pocket_plan on xz(23.5) { pocket = rect(313, 207, center: [0, 113.5]) }
   pocket = cut(pocket_plan, depth: 40)
 
   // why: the front lip slopes at 45 degrees behind, so it prints without support.
-  sketch lip_back on xz(23.4) { outline = rect(313, 209, center: [0, 114.5]) }
-  sketch lip_front on xz(29.9) { outline = rect(300, 196, center: [0, 114.5]) }
+  sketch lip_back on xz(23.4) { outline = rect(313, 207, center: [0, 113.5]) }
+  sketch lip_front on xz(29.9) { outline = rect(300, 194, center: [0, 113.5]) }
   lip_slope = cut(loft: [lip_back, lip_front])
-  sketch view_plan on xz(32) { view = rect(300, 196, center: [0, 114.5]) }
+  sketch view_plan on xz(32) { view = rect(300, 194, center: [0, 113.5]) }
   view = cut(view_plan, depth: 4)
 
   // Step-cornered line around the opening.
   sketch line_plan on xz(32) {
-    outer = polygon([[-149.5, 8.5], [149.5, 8.5], [149.5, 14.5], [155.5, 14.5], [155.5, 214.5], [149.5, 214.5], [149.5, 220.5], [-149.5, 220.5], [-149.5, 214.5], [-155.5, 214.5], [-155.5, 14.5], [-149.5, 14.5]])
+    outer = polygon([[-149.5, 8.5], [149.5, 8.5], [149.5, 14.5], [155.5, 14.5], [155.5, 212.5], [149.5, 212.5], [149.5, 218.5], [-149.5, 218.5], [-149.5, 212.5], [-155.5, 212.5], [-155.5, 14.5], [-149.5, 14.5]])
     outline = outer - offset(outer, -1.4)
   }
   line = cut(line_plan, depth: 0.8)

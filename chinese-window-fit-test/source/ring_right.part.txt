@@ -7,15 +7,15 @@ part "Outline, right half" {
 
   param slice: length = 3 in 3..12 "Outline thickness"
   // Half of a plain rim, 10 mm wide.
-  sketch rim_plan on xz(10) { rim = rect(166.5, 229, center: [83.25, 114.5]) }
+  sketch rim_plan on xz(10) { rim = rect(166.5, 227, center: [83.25, 113.5]) }
   rim = extrude(rim_plan, slice)
-  // why: this is exactly the window's canvas pocket, 313 x 209 mm. Change both together.
-  sketch pocket_plan on xz(10 + slice) { pocket = rect(313, 209, center: [0, 114.5]) }
+  // why: this is exactly the window's canvas pocket, 313 x 207 mm. Change both together.
+  sketch pocket_plan on xz(10 + slice) { pocket = rect(313, 207, center: [0, 113.5]) }
   pocket = cut(pocket_plan, depth: slice)
   // Two dovetail tongues that slide into the other half, dry.
   sketch tongue_plan on xz(10) {
     low = polygon([[1, 3.2], [0, 3.2], [-8, 2.2], [-8, 7.8], [0, 6.8], [1, 6.8]])
-    high = polygon([[1, 222.2], [0, 222.2], [-8, 221.2], [-8, 226.8], [0, 225.8], [1, 225.8]])
+    high = polygon([[1, 220.2], [0, 220.2], [-8, 219.2], [-8, 224.8], [0, 223.8], [1, 223.8]])
   }
   tongues = extrude(tongue_plan, slice)
 

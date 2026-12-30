@@ -7,7 +7,7 @@ Small, true-size pieces cut from the [lattice window](../chinese-window-frame/),
 | File | What it is |
 |---|---|
 | `index.html` | Interactive 3D viewer: swing the hinge, pull the key, slide the canvas, download the print files, read how to judge each fit. It does not change dimensions. |
-| `models/fit_test_plate1_outline_right.3mf`, `models/fit_test_plate2_outline_left.3mf` | Plain rim with the window's 313 × 209 mm opening: does the canvas fit? Can be printed on its own |
+| `models/fit_test_plate1_outline_right.3mf`, `models/fit_test_plate2_outline_left.3mf` | Plain rim with the window's 313 × 207 mm opening: does the canvas fit? Can be printed on its own |
 | `models/fit_test_plate3_small_parts.3mf` | Hinge, roof key, screw hole and canvas depth |
 | `source/` | The CAD source (Partdown text files) |
 
