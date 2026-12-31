@@ -33,10 +33,11 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 - Print one canvas wedge first and try it in a slot with the canvas in. Its step (5.8 mm) is sized for the canvas above; if yours is thicker or thinner, change `step` in `source/wedge.part.txt`.
 - About 566 g of red and 239 g of black, plus waste from color changes.
 - The print files are set up as red and black. For other colors, assign your filaments to the parts in the slicer; the viewer shows how much of each you need.
+- Glue the roof halves with both backs pressed flat on a table, so the front edges line up.
 - Measure your canvas first, folded corners included. The pocket suits one up to about 309 × 205 × 22.5 mm.
 
 ## Hanging
 
 - Two #8 × 1¼ in pan head screws in matching wall anchors. Check for cables and pipes before drilling.
 - Keep it away from heat and strong sun: PLA softens at about 55 °C.
-- The canvas pocket and wedges were tried with a real print and canvas. The glue, anchors and hinge pins are untested, and a hard shove on an open shutter could break a hinge. Have someone qualified check the design before you hang it.
+- The canvas pocket and wedges were tried with a real print and canvas. The stop in the roof joint was added after that print and is checked only in CAD. The glue, anchors and hinge pins are untested, and a hard shove on an open shutter could break a hinge. Have someone qualified check the design before you hang it.

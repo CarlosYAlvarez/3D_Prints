@@ -92,8 +92,11 @@ part "Tiled eave, left half" {
 
   param fit_gap: length = 0.15 in 0.05..0.3 "Tongue clearance"
   // Socket for the right half's tongue, open at the back.
-  sketch dove_wide on xz(38.3) { socket = offset(polygon([[1, 245], [0, 245], [-10, 243], [-10, 255], [0, 253], [1, 253]]), fit_gap) }
+  sketch dove_wide on xz(36.3) { socket = offset(polygon([[1, 245], [0, 245], [-10, 243], [-10, 255], [0, 253], [1, 253]]), fit_gap) }
   socket = cut(dove_wide, depth: 50)
+  // why: a slope to match the tongue's, so the halves stop 0.3 mm past flush instead of sliding on.
+  sketch stop_plan on xy(242.5) { slope = polygon([[-1.3, -36.3], [-10.6, -27], [-10.6, -36.8], [-1.3, -36.8]]) }
+  slope_stop = extrude(stop_plan, 13)
 
   frame print_bed = place(origin: [-90, -57, 253], z: [0, -1, 0])
   frame at_wall = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

@@ -171,7 +171,7 @@
   },
   {
    "title": "Join the eave halves",
-   "note": "Do it the same way: right half on its back, glue on the tongue.\nKeep glue out of the slot along the back.",
+   "note": "Try it dry first. Lay both halves on their backs on baking paper on a flat table.\nGlue the tongue, slide it in, and press both backs down flat until the front edges line up.\nHold it there until the glue sets. Keep glue out of the slot along the back.",
    "moves": [
     {
      "add": "rings_right",

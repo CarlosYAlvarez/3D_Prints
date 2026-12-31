@@ -93,8 +93,8 @@ part "Tiled eave, right half" {
   // Tongue that slides into the left half, with glue.
   sketch dove_plan on xz(18) { tongue = polygon([[1, 245], [0, 245], [-10, 243], [-10, 255], [0, 253], [1, 253]]) }
   tongue = extrude(dove_plan, 18)
-  // why: the tongue's front end slopes, so it grows out of the seam without support.
-  sketch slope_plan on xy(263) { corner = polygon([[0, -36], [-10.5, -25.5], [-12, -25.5], [-12, -40], [0, -40]]) }
+  // why: the tongue's front end slopes, so it grows out of the seam without support. Its first 1.2 mm is flat, to stop the halves when they are flush.
+  sketch slope_plan on xy(263) { corner = polygon([[-1.2, -36], [-11.7, -25.5], [-12.5, -25.5], [-12.5, -40], [-1.2, -40]]) }
   tongue_slope = cut(slope_plan, depth: 30)
 
   frame print_bed = place(origin: [90, -57, 253], z: [0, -1, 0])
