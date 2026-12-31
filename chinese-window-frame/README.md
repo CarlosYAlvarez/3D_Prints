@@ -1,6 +1,6 @@
 # Chinese lattice window photo frame
 
-A wall-hung red and black window that holds a landscape 12 × 8 in canvas print, measured at about 309 × 205 × 21.7 mm. Two shutters with a traditional geometric lattice open to show the picture, under a tiled roof that lifts off.
+A wall-hung red and black window that holds a landscape 12 × 8 in canvas print, measured at about 309 × 205 mm, 19.6 mm thick along the edges and 21.8 mm at the folded corners. Two shutters with a traditional geometric lattice open to show the picture, under a tiled roof that lifts off.
 
 Print the [quick fit test](../chinese-window-fit-test/) before the full window.
 
@@ -29,8 +29,9 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 ## Printing
 
 - Bambu Lab P1S with an AMS, red and black PLA, 0.4 mm nozzle, 0.2 mm layers. No supports; add a brim to the roof halves only.
-- The frame halves are 253 mm long on a 256 mm bed: no brim, do not turn them, and slide them sideways to make room for the AMS prime tower.
-- About 566 g of red and 235 g of black, plus waste from color changes.
+- The frame halves are 253 mm long on a 256 mm bed. Turn each one exactly 90° flat on the bed, so it clears the line the printer draws along the front edge. No brim; drag the AMS prime tower to open bed in front of or behind it.
+- Print one canvas wedge first and try it in a slot with the canvas in. Its step (5.8 mm) is sized for the canvas above; if yours is thicker or thinner, change `step` in `source/wedge.part.txt`.
+- About 566 g of red and 239 g of black, plus waste from color changes.
 - The print files are set up as red and black. For other colors, assign your filaments to the parts in the slicer; the viewer shows how much of each you need.
 - Measure your canvas first, folded corners included. The pocket suits one up to about 309 × 205 × 22.5 mm.
 
@@ -38,4 +39,4 @@ Open `index.html` in a browser (or through GitHub Pages). It needs no build step
 
 - Two #8 × 1¼ in pan head screws in matching wall anchors. Check for cables and pipes before drilling.
 - Keep it away from heat and strong sun: PLA softens at about 55 °C.
-- The glue, anchors, hinge pins and fits are untested, and a hard shove on an open shutter could break a hinge. Have someone qualified check the design before you hang it.
+- The canvas pocket and wedges were tried with a real print and canvas. The glue, anchors and hinge pins are untested, and a hard shove on an open shutter could break a hinge. Have someone qualified check the design before you hang it.

@@ -60,7 +60,7 @@
    "steps": [
     {
      "title": "Print the two frame halves",
-     "note": "Load red and black in the AMS.\nBack face down, one half per plate.\nIt fills the bed front to back, so no brim, and never turn it.\nSlide it sideways to make room for the AMS prime tower.\nCheck the slicer has the inlaid line set to black.",
+     "note": "Load red and black in the AMS.\nBack face down, one half per plate.\nTurn it exactly 90° flat on the bed, so it clears the line the printer draws along the front edge.\nNo brim. Drag the AMS prime tower to open bed in front of or behind it.\nCheck the slicer has the inlaid line set to black.",
      "by": "print"
     }
    ]
@@ -124,7 +124,7 @@
    "steps": [
     {
      "title": "Print the four wedges",
-     "note": "Wide face down, in black.",
+     "note": "Narrow flat face down and step up, in black.\nPrint one first and try it in a slot with the canvas in.",
      "by": "print"
     }
    ]
@@ -265,7 +265,7 @@
   },
   {
    "title": "Wedge the canvas in",
-   "note": "Lower it in from the back, picture facing the shutters.\nIt rests on the bottom of the pocket.\nPush a wedge outward into each of the four slots, narrow end first.\nPress until each one jams. A pen tip in its hole pulls it out again.",
+   "note": "Lower it in from the back, picture facing the shutters.\nIt rests on the bottom of the pocket.\nPush a wedge outward into each of the four slots, narrow end first and step toward the canvas.\nPress until each one jams. A pen tip in its hole pulls it out again.\nIt should press lightly on the canvas. If the canvas or frame bows, sand the step down.\nIf the canvas still moves, stick thin felt under the steps.",
    "moves": [
     {
      "add": "canvas",
