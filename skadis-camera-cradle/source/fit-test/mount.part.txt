@@ -1,0 +1,17 @@
+partdown 3
+part "Mount test strip" {
+  material "PLA"
+  color "#e07b3e"
+  made by print(walls: 5, infill: 30, supports: true)
+  whole = import("cradle.part")
+  low = cut(below: xy(4 mm))
+  front = cut(above: xz(5 mm))
+  // The ends past the hooks don't affect the fit, so they're trimmed off.
+  left_end = cut(below: yz(-46 mm))
+  right_end = cut(above: yz(46 mm))
+  // Only the edges that carry hooks and clips are needed.
+  sketch middle_plan on xz { middle = rect(66 mm, 60 mm, center: [0, 14 mm], corner: 4 mm) }
+  middle = cut(middle_plan)
+  frame print_bed = place(origin: [-46 mm, -2 mm, 56 mm], z: [-1, 0, 0])
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

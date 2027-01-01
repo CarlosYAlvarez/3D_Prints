@@ -1,0 +1,106 @@
+{
+ "title": "Camera tips forward",
+ "format": "5.163",
+ "target": 3,
+ "maxDeflection": "4 mm",
+ "body": "cradle",
+ "inputs": [
+  "camera.mass",
+  "cradle.post_h",
+  "cradle.depth",
+  "cradle.wall",
+  "cradle.hook_t",
+  "cradle.grip"
+ ],
+ "partMaterial": "PLA",
+ "madeFor": {
+  "loads": "source=d10kr0d42166136261;axis=z;parts=7w25x,1,1 qusya,1,1;7w25x:contact=-60,60,-55.5,55.5 -57,10.1,-53.9,-8 -20,68,0,68;qusya:contact=-60,60,-60,60 -57,10.1,0,5 -20,68,-20,68;qusya:material=Fiberboard;camera.mass @ camera.mass:g1:450 @ camera.mass=450;cradle.post_h @ cradle.post_h:mm1:56 @ cradle.post_h=56;cradle.depth @ cradle.depth:mm1:41.8 @ cradle.depth=41.8;cradle.wall @ cradle.wall:mm1:3 @ cradle.wall=3;cradle.hook_t @ cradle.hook_t:mm1:4.4 @ cradle.hook_t=4.4;cradle.grip @ cradle.grip:mm1:5.1 @ cradle.grip=5.1;7w25x:layout=8710,0,0,-31,39.2,120,67.1,88;making=5pddvb;weighed=1ahnbq6,qhhciq;#=5pj197",
+  "touches": "0=1;0:qusya=1;1=1;1:qusya=1;2=1;2:qusya=1;3=1;3:qusya=1;4=1;4:qusya=1;5=1;5:qusya=1;6=1;6:qusya=1;7=1;7:qusya=1;8=1;8:7w25x=1;9=1;9:7w25x=1",
+  "strength": "formed=",
+  "answer": "source=d10kr0d42166136261;axis=z;solid=2025796069;strength=1729221451;up=[0,0,1];asked=3590388712;seconds=41",
+  "edges": "1ucwx64=z -19~0 -20~64 near min:-20 min0:7.3|clip_room flat [0,0,1] from [37.8,-3,7.3] to [42.2,0,7.3] 0t7z-s0yb-100-o261-@h123;roh7m=x -51.56~-51.56 -55.66~-49.48 near max:-49.48 min:-55.66,y -43.85~-43.85 -46.09~-39.44 near min:-46.09 max:-39.44,z 45~45 0~52.01 near max:52.01 min:0;5oq4p=x 48.47~48.47 46.63~50.16 middle min0:47 max:50.16,y -41.43~-41.43 -41.8~-40.34 near min:-41.8 max:-40.34,z 49~49 0~52.01 near max:52.01 max1:4.45|right_post flat [-1,0,0] from [47,-47.8,-16] to [47,-41.79,56] 0t7z-bt4j-84-s2sx-@vwo6|lens_gap concave [0,1,0] from [44.93,-44.8,4] to [47,-41.79,4.45] 0t7z-ahhc-103-bzng-@yyyo"
+ },
+ "partBox": [
+  [-60,-57,-20],
+  [60,10.1,68]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": 0,
+ "clamps": [
+  {
+   "name": "Left hook",
+   "faces": [
+    "side_hooks flat [0,-1,0] from [-41.45,5.1,63.8] to [-38.55,5.1,67] 0t7z-m3x4-100-5j2k-@maoz"
+   ]
+  },
+  {
+   "name": "Middle hook",
+   "faces": [
+    "hook flat [0,-1,0] from [-1.45,5.1,63.8] to [1.45,5.1,67] 0t7z-lpm3-100-@pn7f"
+   ]
+  },
+  {
+   "name": "Right hook",
+   "faces": [
+    "side_hooks flat [0,-1,0] from [38.55,5.1,63.8] to [41.45,5.1,67] 0t7z-s0yb-100-ak6v-@6xwo"
+   ]
+  },
+  {
+   "name": "Board",
+   "faces": [
+    "shelf flat [0,1,0] from [-60,0,-20] to [60,0,64] 0t7z-lpm3-88-@tb4g"
+   ],
+   "rests": true,
+   "between": {
+    "z": ["-19 mm",0]
+   }
+  },
+  {
+   "name": "Left clip, top",
+   "faces": [
+    "left_clips flat [0,-0.71,0.71] from [-41.1,4.2,22.9] to [-38.9,5.3,24] 0t7z-lpm3-141-@mpm3"
+   ],
+   "rests": true
+  },
+  {
+   "name": "Left clip, bottom",
+   "faces": [
+    "left_clips flat [0,-0.71,-0.71] from [-41.1,4.2,8] to [-38.9,5.3,9.1] 0t7z-lpm3-141-@797o"
+   ],
+   "rests": true
+  },
+  {
+   "name": "Right clip, top",
+   "faces": [
+    "right_peg flat [0,-0.71,0.71] from [38.9,4.2,22.9] to [41.1,5.3,24] 0t7z-lpm3-141-@4h16"
+   ],
+   "rests": true
+  },
+  {
+   "name": "Right clip, bottom",
+   "faces": [
+    "right_peg flat [0,-0.71,-0.71] from [38.9,4.2,8] to [41.1,5.3,9.1] 0t7z-lpm3-141-@qjw5"
+   ],
+   "rests": true
+  }
+ ],
+ "forces": [
+  {
+   "name": "On the left post",
+   "faces": [
+    "rim flat [0.73,0.68,0] from [-55.66,-46.09,0] to [-49.48,-39.44,52.01] 0t7z-lpm3-137-@09a0"
+   ],
+   "spot": ["-51.56 mm","-43.85 mm","45 mm"],
+   "force": [0,"-25 N",0]
+  },
+  {
+   "name": "On the right post",
+   "faces": [
+    "rim concave [0,0,1] from [46.63,-41.8,0] to [50.16,-40.34,52.01] 0t7z-m8pv-101-srqi-otep-@xvlw"
+   ],
+   "spot": ["48.47 mm","-41.43 mm","49 mm"],
+   "force": [0,"-25 N",0]
+  }
+ ]
+}

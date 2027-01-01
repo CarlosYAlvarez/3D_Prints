@@ -1,0 +1,39 @@
+partdown 3
+part "Camera with cage and lens ring" {
+  // rough: a stand-in for checking the fit. Its outline is scaled from photos, and detail is left out.
+  material "Camera" (density: 1500 kg/m3)
+  mass 450 g
+  com [0, -30 mm, 36 mm]
+  color "#4a4c50"
+  bought
+  designation "The one you have"
+
+  // The cage plate under the camera, seen from above. Its back edge touches the rear stop.
+  sketch base_plan on xy {
+    outline = path([-55.5 mm, -13 mm], line([55.5 mm, -13 mm]), line([55.5 mm, -33 mm]), line([51.5 mm, -33.5 mm]), line([46.5 mm, -40.4 mm]), line([26 mm, -40.4 mm]), line([24 mm, -38.4 mm]), line([-27 mm, -38.8 mm]), arc([-39.5 mm, -46.7 mm], through: [-34.5 mm, -45 mm]), arc([-53.5 mm, -34.5 mm], through: [-48 mm, -43 mm]), line([-55.5 mm, -31 mm]))
+  }
+  base = extrude(base_plan, 7.4 mm)
+  // The body, with the screen 5 behind the base.
+  sketch body_plan on xy(7.4 mm) {
+    outline = rect(105.5 mm, 28 mm, center: [-2.7 mm, -22 mm], corner: 3 mm)
+  }
+  body = extrude(body_plan, 60.9 mm)
+  // The grip.
+  sketch grip_plan on xy(7 mm) {
+    outline = slot(from: [-42.5 mm, -36.5 mm], to: [-39 mm, -36.5 mm], width: 15 mm)
+  }
+  grip = extrude(grip_plan, 40 mm)
+  // The lens barrel and its metal ring.
+  sketch barrel_plan on xz(35 mm) { barrel = circle(d: 66 mm, center: [2.5 mm, 42.5 mm]) }
+  barrel = extrude(barrel_plan, 17.5 mm)
+  sketch ring_plan on xz(52 mm) { ring_shape = circle(d: 72 mm, center: [2.5 mm, 42.5 mm]) - circle(d: 52 mm, center: [2.5 mm, 42.5 mm]) }
+  lens_ring = extrude(ring_plan, 1.9 mm)
+  color lens_ring "#c9c6bf"
+  // The ring's thumbscrew block.
+  sketch knob_plan on xz(35 mm) { knob_shape = rect(16 mm, 14 mm, center: [35.5 mm, 16 mm], corner: 2 mm) }
+  knob = extrude(knob_plan, 14 mm)
+  // Dials on top.
+  sketch dial_plan on body.top { dial = circle(d: 18 mm, center: [-38 mm, -22 mm]) + circle(d: 10 mm, center: [-16 mm, -22 mm]) }
+  dials = extrude(dial_plan, 5 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

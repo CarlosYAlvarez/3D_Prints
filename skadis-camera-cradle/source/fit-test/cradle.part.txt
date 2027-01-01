@@ -1,0 +1,190 @@
+partdown 3
+part "Camera cradle" {
+  material "PLA"
+  color "#3f6173"
+  made by print(walls: 5, infill: 30, supports: true)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print, material "PETG"
+
+  // rough: camera sizes come from calipers and from photos scaled by them, so the depth allows about 2 mm of error.
+  param room = 114 mm in 112..119 mm "Inside width"
+  param depth = 41.8 mm in 40..50 mm "Inside depth from the board"
+  param bulge = 6.2 mm in 3..10 mm "Extra depth for the grip"
+  param lip = 4 mm in 3..5 mm "Front lip height under the lens ring"
+  param corner_h = 12 mm in 8..14 mm "Corner height"
+  param post_h = 56 mm in 40..62 mm "Front post height"
+  param dip_z = 28 mm in 20..32 mm "Side panel height"
+  param beam_h = 16 mm in 10..18 mm "Front beam depth"
+  param wall = 3 mm in 2.4..5 mm "Wall thickness"
+  param floor_t = 4 mm in 3..6 mm "Shelf thickness"
+  param plate_t = 5 mm in 5..7 mm "Back plate thickness"
+  param rail_y = 12.5 mm in 10..14 mm "Rear stop from the board"
+  param grip = 5.1 mm in 4.9..6 mm "Hook gap for the board"
+  param hook_t = 4.4 mm in 4..4.7 mm "Hook thickness"
+  let hw = room / 2
+  // why: a taller plate meets the board before the hooks can tip in through its slots.
+  let top_z = 68 mm
+  let low_z = -20 mm
+  let inside_line = [[-hw, 0], [-hw, -depth + 3.8 mm], [-hw + 9.3 mm, -depth - bulge], [-hw + 20.3 mm, -depth - bulge], [-hw + 29.3 mm, -depth], [hw - 8.3 mm, -depth], [hw, -depth + 8.3 mm], [hw, 0]]
+
+  // The camera's base outline with room round it. Its right front corner is cut like the base.
+  sketch tray_plan on xy {
+    inner = polygon(inside_line, corner: [0, 5 mm, 6 mm, 6 mm, 8 mm, 5 mm, 5 mm, 0])
+    behind = rect(300 mm, 50 mm, center: [0, 25 mm])
+    outline = offset(inner, wall) - behind
+  }
+  // The shelf that carries the camera.
+  shelf = extrude(tray_plan, floor_t, down: true)
+  // A rim round the shelf keeps the camera from sliding off.
+  sketch rim_plan on xy {
+    inner = polygon(inside_line, corner: [0, 5 mm, 6 mm, 6 mm, 8 mm, 5 mm, 5 mm, 0])
+    behind = rect(300 mm, 50 mm, center: [0, 25 mm])
+    outline = offset(inner, wall) - inner - behind
+  }
+  rim = extrude(rim_plan, corner_h)
+  // why: the lens ring hangs about 6 mm above the shelf and its thumbscrew about 9, so the lip stays low there.
+  sketch gap_plan on xz(70 mm) {
+    opening = polygon([[-hw + 11 mm, corner_h + 1 mm], [-hw + 32 mm, lip], [hw - 10 mm, lip], [hw - 9 mm + corner_h - lip, corner_h + 1 mm]], corner: [0, 20 mm, 5 mm, 0])
+  }
+  lens_gap = cut(gap_plan, depth: 42 mm)
+  // The back plate lies flat on the pegboard.
+  sketch back_plan on xz {
+    outline = rect(room + 2 * wall, top_z - low_z, center: [0, (top_z + low_z) / 2], corner: [3 mm, 3 mm, 12 mm, 12 mm])
+  }
+  back = extrude(back_plan, plate_t)
+  // The rear stop holds the base away from the board, so the screen touches nothing.
+  sketch stop_plan on yz {
+    outline = rect(rail_y - 1 mm, 5.5 mm, center: [-(rail_y + 1 mm) / 2, 1.75 mm])
+  }
+  rear_stop = extrude(stop_plan, room + wall, both: true)
+  // why: a camera lowered at an angle or off to one side caught on the rim, so every inner edge leads it down into place.
+  sketch lead_plan on xy(corner_h) {
+    wide = offset(polygon(inside_line, corner: [0, 5 mm, 6 mm, 6 mm, 8 mm, 5 mm, 5 mm, 0]), 2 mm)
+    front = rect(300 mm, 60 mm, center: [0, -48.5 mm])
+    outline = wide & front
+  }
+  corner_lead_in = cut(lead_plan, depth: 4 mm, draft: 26.6 deg)
+  sketch lip_lead_plan on xy(lip) {
+    wide = offset(polygon(inside_line, corner: [0, 5 mm, 6 mm, 6 mm, 8 mm, 5 mm, 5 mm, 0]), 1.2 mm)
+    front = rect(300 mm, 30 mm, center: [0, -48 mm])
+    outline = wide & front
+  }
+  lip_lead_in = cut(lip_lead_plan, depth: 1.6 mm, draft: 36.9 deg)
+  // Two front posts, left and right of the lens, catch the camera if a bump tips it forward.
+  // why: the camera slides down from above with its lens ring between them, so nothing may join them across the front.
+  // why: they come after the rim's bevels, and fill them in, so that no ledge can snag the camera on its way out.
+  sketch left_post_plan on xy(-floor_t) {
+    inner = polygon(inside_line, corner: [0, 5 mm, 6 mm, 6 mm, 8 mm, 5 mm, 5 mm, 0])
+    block = polygon([[-hw - wall, -36 mm], [-hw - wall, -depth - bulge - 9 mm], [-hw + 11 mm, -depth - bulge - 9 mm], [-hw + 11 mm, -36 mm]], corner: [0, 6 mm, 3 mm, 0])
+    outline = block - inner
+  }
+  left_post = extrude(left_post_plan, post_h + floor_t)
+  sketch right_post_plan on xy(-floor_t) {
+    inner = polygon(inside_line, corner: [0, 5 mm, 6 mm, 6 mm, 8 mm, 5 mm, 5 mm, 0])
+    block = polygon([[hw - 10 mm, -32 mm], [hw - 10 mm, -depth - 9 mm], [hw + wall, -depth - 9 mm], [hw + wall, -32 mm]], corner: [0, 3 mm, 6 mm, 0])
+    outline = block - inner
+  }
+  right_post = extrude(right_post_plan, post_h + floor_t)
+  // A beam under the front edge follows the tray and ties the two posts' feet together.
+  // why: without it, a knock on the side of a post twisted the thin shelf until its layers sheared.
+  sketch beam_plan on xy(-1 mm) {
+    inner = polygon(inside_line, corner: [0, 5 mm, 6 mm, 6 mm, 8 mm, 5 mm, 5 mm, 0])
+    behind = rect(300 mm, 60 mm, center: [0, 0])
+    beam = offset(inner, wall) - offset(inner, -5 mm) - behind
+  }
+  front_beam = extrude(beam_plan, beam_h - 1 mm, down: true)
+  sketch feet_plan on xy(-1 mm) {
+    left_foot = polygon([[-hw - wall, -36 mm], [-hw - wall, -depth - bulge - 9 mm], [-hw + 11 mm, -depth - bulge - 9 mm], [-hw + 11 mm, -36 mm]], corner: [0, 6 mm, 3 mm, 0])
+    right_foot = polygon([[hw - 10 mm, -36 mm], [hw - 10 mm, -depth - 9 mm], [hw + wall, -depth - 9 mm], [hw + wall, -36 mm]], corner: [0, 3 mm, 6 mm, 0])
+  }
+  feet = extrude(feet_plan, beam_h - 1 mm, down: true)
+  // Side panels tie each post to the back plate. They dip in the middle, clear of the strap rings.
+  // why: a sharp V here tore open when a bump pushed a post forward, so the dip is shallow and round.
+  sketch gusset_plan on yz(-hw - wall) {
+    side = polygon([[-1 mm, low_z + 2 mm], [-1 mm, 44 mm], [-4 mm, 44 mm], [-14 mm, dip_z], [-26 mm, dip_z], [-37 mm, 45 mm], [-44 mm, 45 mm], [-44 mm, -beam_h], [-4 mm, low_z + 2 mm]], corner: [0, 0, 2 mm, 10 mm, 10 mm, 2 mm, 0, 0, 2 mm])
+  }
+  gusset = extrude(gusset_plan, wall)
+  other_gusset = mirror(gusset, across: yz)
+  // The posts slim down toward their tops, since a bump bends them most at the foot.
+  sketch left_slope_plan on yz(-hw + 12 mm) {
+    off = polygon([[-depth - bulge - 9 mm, 8 mm], [-depth - bulge - 5.5 mm, post_h + 1 mm], [-depth - bulge - 20 mm, post_h + 1 mm], [-depth - bulge - 20 mm, 8 mm]])
+  }
+  left_slope = cut(left_slope_plan, depth: 20 mm)
+  sketch right_slope_plan on yz(hw + wall + 1 mm) {
+    off = polygon([[-depth - 9 mm, 8 mm], [-depth - 5.5 mm, post_h + 1 mm], [-depth - 20 mm, post_h + 1 mm], [-depth - 20 mm, 8 mm]])
+  }
+  right_slope = cut(right_slope_plan, depth: 20 mm)
+  // A small brace beside the left post's foot, where a sideways knock pulls hardest. It stays clear of the lens ring.
+  sketch brace_plan on xz(depth + bulge) {
+    brace = polygon([[-hw + 10 mm, 8 mm], [-hw + 10 mm, 27 mm], [-hw + 11 mm, 27 mm], [-hw + 13.5 mm, 14 mm], [-hw + 20 mm, 9 mm], [-hw + 20 mm, 8 mm]], corner: [0, 0, 0, 7 mm, 0, 0])
+  }
+  foot_brace = extrude(brace_plan, wall)
+  // The posts' tops flare open, to guide the camera in from above.
+  sketch post_lead_plan on xy(post_h) {
+    wide = offset(polygon(inside_line, corner: [0, 5 mm, 6 mm, 6 mm, 8 mm, 5 mm, 5 mm, 0]), 2 mm)
+    front = rect(300 mm, 60 mm, center: [0, -51 mm])
+    outline = wide & front
+  }
+  post_lead_in = cut(post_lead_plan, depth: 4 mm, draft: 26.6 deg)
+  // The posts' tops are rounded where a hand meets them.
+  post_tops = fillet(edges(left_post.top, left_slope) + edges(right_post.top, right_slope), 1.5 mm)
+  // Holes for a tether or small carabiner.
+  sketch eye_plan on yz { eye = circle(d: 6 mm, center: [-10 mm, -9 mm]) }
+  tether_eyes = cut(eye_plan)
+  // Diamond windows save plastic and print without supports.
+  sketch window_plan on xz {
+    diamond = polygon([[-15 mm, 0], [0, -15 mm], [15 mm, 0], [0, 15 mm]], corner: 2.5 mm)
+    windows = repeat(diamond, at: [[-20 mm, 40 mm], [20 mm, 40 mm]])
+  }
+  windows = cut(window_plan)
+  // The top back edge slopes away, so the cradle can tip forward as its hooks go in.
+  sketch tip_plan on yz {
+    slope = polygon([[0.25 mm, top_z - 5 mm], [1 mm, top_z - 5 mm], [1 mm, top_z + 1 mm], [-1.25 mm, top_z + 1 mm]])
+  }
+  tip_room = cut(tip_plan)
+
+  // Soft edges where fingers and the camera touch.
+  soft_top = fillet(edges(back.top, back.end), 1 mm)
+
+// Three snap hooks grow out of the plate, at the board's 40 mm pitch.
+  // why: they copy the snap shape and gap of a hook that fits the real board. They are thinner, so that all of them enter together.
+  sketch hook_plan on yz(-hook_t / 2) {
+    body = path([-1 mm, 49 mm], line([3.4 mm, 49 mm]), arc([grip + 5 mm, 54 mm], through: [grip + 3.5 mm, 50.3 mm]), line([grip + 5 mm, 68 mm]), line([grip, 68 mm]), line([grip, 63 mm]), line([-1 mm, 63 mm]))
+    slit = slot(from: [2.1 mm, 58 mm], to: [30 mm, 58 mm], width: 2 mm)
+    outline = body - slit
+  }
+  hook = extrude(hook_plan, hook_t)
+  // Rounded corners lead each catch in behind the board.
+  hook_tips = fillet(edges(near: [0, grip + 5 mm, 68 mm]) + edges(near: [0, grip, 68 mm]) + edges(near: [0, grip + 5 mm, 59 mm]) + edges(near: [0, grip + 5 mm, 57 mm]), 1 mm)
+  // The reference hook is rounded here too. A sharp inside corner sheared first in the bump test.
+  hook_throats = fillet(edges(near: [0, grip, 63 mm]), 0.8 mm)
+  // why: the board's slots have round ends, so the hooks need beveled edges.
+  hook_bevels = chamfer(edges(near: [-hook_t / 2, 2 mm, 49 mm]) + edges(near: [hook_t / 2, 2 mm, 49 mm]) + edges(near: [-hook_t / 2, grip + 3.5 mm, 50.3 mm]) + edges(near: [hook_t / 2, grip + 3.5 mm, 50.3 mm]) + edges(near: [-hook_t / 2, 2.5 mm, 63 mm]) + edges(near: [hook_t / 2, 2.5 mm, 63 mm]) + edges(near: [-hook_t / 2, grip + 2.5 mm, 68 mm]) + edges(near: [hook_t / 2, grip + 2.5 mm, 68 mm]), hook_t / 2 - 1.45 mm)
+  // The board's slot edges are rounded, which leaves room to thicken each hook's root.
+  hook_roots = fillet(edges(near: [0, 0, 49 mm]) + edges(near: [0, 0, 63 mm]), 0.7 mm)
+  side_hooks = repeat(hook + hook_tips + hook_throats + hook_bevels + hook_roots, at: [[0, 0, 0], [-40 mm, 0, 0], [40 mm, 0, 0]])
+  // Recesses let the clips below flex along more of their length.
+  // Two pegs below stop the cradle swinging, each with a pair of springy clips that hold its bottom to the board.
+  // why: a forward push on the posts acts below the hooks, so it swings the bottom out and could unhook the cradle. The clips resist that.
+  // rough: the clips suit 15 mm slots with 1 mm rounded edges and a board 5 to 5.4 mm thick. Try them on the fit test first.
+  sketch clip_room_plan on xz(3 mm) {
+    room_left = rect(4.4 mm, 17.4 mm, center: [-40 mm, 16 mm])
+    room_right = rect(4.4 mm, 17.4 mm, center: [40 mm, 16 mm])
+  }
+  clip_room = cut(clip_room_plan, depth: 4 mm)
+  sketch peg_plan on yz(-40 mm - hook_t / 2) {
+    tongue = polygon([[-3.5 mm, 12.6 mm], [grip - 0.6 mm, 12.6 mm], [grip - 0.6 mm, 19.4 mm], [-3.5 mm, 19.4 mm]], corner: [0, 1.5 mm, 1.5 mm, 0])
+  }
+  left_peg = extrude(peg_plan, hook_t)
+  sketch clip_plan on yz(-41.1 mm) {
+    upper = polygon([[-3.5 mm, 20 mm], [-1 mm, 20.5 mm], [5 mm, 21.3 mm], [8.6 mm, 21.3 mm], [8.6 mm, 22.1 mm], [5.9 mm, 24 mm], [5.3 mm, 24 mm], [4.2 mm, 22.9 mm], [-3.5 mm, 22.9 mm]])
+    lower = polygon([[-3.5 mm, 12 mm], [-1 mm, 11.5 mm], [5 mm, 10.7 mm], [8.6 mm, 10.7 mm], [8.6 mm, 9.9 mm], [5.9 mm, 8 mm], [5.3 mm, 8 mm], [4.2 mm, 9.1 mm], [-3.5 mm, 9.1 mm]])
+  }
+  left_clips = extrude(clip_plan, 2.2 mm)
+  // Rounded roots keep the clips from cracking as they flex.
+  clip_roots = fillet(edges(near: [-40 mm, -3 mm, 22.9 mm]) + edges(near: [-40 mm, -3 mm, 9.1 mm]), 1.2 mm)
+  right_peg = mirror(left_peg + left_clips + clip_roots, across: yz)
+  frame hook_seats = place(origin: [0, 0, 56 mm], z: [0, 0, 1], x: [1, 0, 0])
+  // why: printed standing on this end, the layers run along the shelf's bending and along the hooks, which is their strong way. The hooks need small supports.
+  frame print_bed = place(origin: [-hw - wall, -20 mm, 0], z: [-1, 0, 0])
+}

@@ -1,0 +1,6 @@
+partdown 3
+assembly "Fit tests" {
+  use loop = part("loop.part")
+  use mount = part("mount.part")
+  joint strip = fixed(world, mount.home, same_way: true, offset_a: place(origin: [0, 0, 40 mm], z: [0, 0, 1]))
+}

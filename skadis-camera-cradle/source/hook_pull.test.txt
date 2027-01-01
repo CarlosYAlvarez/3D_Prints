@@ -1,0 +1,42 @@
+{
+ "title": "One hook alone",
+ "format": "5.163",
+ "target": 3,
+ "body": "cradle",
+ "inputs": [
+  "camera.mass",
+  "cradle.depth",
+  "cradle.hook_t"
+ ],
+ "partMaterial": "PLA",
+ "madeFor": {
+  "loads": "source=d10kr0d42166136261;axis=z;parts=7w25x,1,1 qusya,1,1;7w25x:contact=-60,60,-55.5,55.5 -57,10.1,-53.9,-8 -20,68,0,68;qusya:contact=-60,60,-60,60 -57,10.1,0,5 -20,68,-20,68;camera.mass @ camera.mass:g1:450 @ camera.mass=450;cradle.depth @ cradle.depth:mm1:41.8 @ cradle.depth=41.8;cradle.hook_t @ cradle.hook_t:mm1:4.4 @ cradle.hook_t=4.4;7w25x:layout=8710,0,0,-31,39.2,120,67.1,88;qusya:layout=25200,0,0,2.5,26,120,67.1,88;making=5pddvb;weighed=1ahnbq6,qhhciq;#=1nc3iia",
+  "touches": "0=0;1=1;1:qusya=1",
+  "strength": "formed=",
+  "answer": "source=d10kr0d42166136261;axis=z;solid=2025796069;strength=1729221451;up=[0,0,1];asked=1578798370;seconds=17"
+ },
+ "partBox": [
+  [-60,-57,-20],
+  [60,10.1,68]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": 0,
+ "clamps": [
+  {
+   "name": "Frame",
+   "faces": [
+    "back flat [0,-1,0] from [-59,-5,4.5] to [59,-5,67] 0t7z-bt4j-85-t1mk-@aiop"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Board on the catch",
+   "faces": [
+    "hook flat [0,-1,0] from [-1.45,5.1,63.8] to [1.45,5.1,67] 0t7z-lpm3-100-@pn7f"
+   ],
+   "force": [0,"-30 N",0]
+  }
+ ]
+}

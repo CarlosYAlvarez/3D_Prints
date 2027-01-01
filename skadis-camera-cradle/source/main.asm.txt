@@ -1,0 +1,11 @@
+partdown 3
+assembly "Pegboard camera cradle" {
+  use cradle = part("cradle.part")
+  use camera = part("camera.part")
+  use board = part("board.part")
+
+  joint camera_place = fixed(cradle.hook_seats, camera.foot, same_way: true, offset_a: place(origin: [0, 0, -56 mm], z: [0, 0, 1]))
+  joint board_place = fixed(cradle.hook_seats, board.face, same_way: true, offset_a: place(origin: [0, 0, -56 mm], z: [0, 0, 1]))
+  // why: there is no no_collisions check, since the hook's snap bump overlaps the slot's round end by about 0.2 mm on purpose, as on the hook that fits the real board.
+  check clearance(camera, board) >= 5 mm
+}

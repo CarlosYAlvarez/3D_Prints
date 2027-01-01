@@ -1,0 +1,10 @@
+partdown 3
+part "Fit test loop" {
+  material "PLA"
+  color "#3f6173"
+  made by print(walls: 3, infill: 15)
+  whole = import("cradle.part")
+  low = cut(below: xy(0))
+  high = cut(above: xy(8 mm))
+  frame print_bed = place(origin: [0, -20 mm, 0], z: [0, 0, -1])
+}
